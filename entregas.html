@@ -93,6 +93,8 @@ body.dividida #painel{display:block;flex:1;position:relative;background:#e8eaed;
 .lh .le{font-size:12px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:34px;}
 .lh.sel{border-color:var(--brand);background:#fdf2f6;box-shadow:0 0 0 2px #f9d0df;}
 .lh.sel .le{white-space:normal;color:var(--brand);font-weight:600;font-size:13px;}
+.lh .ld{font-size:12px;color:var(--t2);padding-left:34px;line-height:1.25;white-space:normal;}
+.lh.sel .ld{color:var(--t1);font-weight:600;font-size:13px;}
 .lh .ac{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-top:5px;padding-left:34px;}
 .lh .ac .btn{height:40px;font-size:12px;border-radius:9px;gap:4px;padding:0 4px;text-align:center;line-height:1.1;}
 .lh .ac .btn.ord{background:var(--brand);border-color:var(--brand);color:#fff;}
@@ -208,8 +210,25 @@ function enderecoLimpo(end) {
   q = q.replace(/\s{2,}/g, ' ').replace(/\s+,/g, ',').replace(/,\s*([-–—])/g, ' $1').replace(/[\s,;\-–—]+$/, '').replace(/^[\s,;\-–—]+/, '').trim();
   return q || orig;
 }
+/* "Rua X, 16 apto 3 - Bairro (Ref: portão azul)" -> via (rua, número, apto), bairro e referência */
+function partesEnd(end) {
+  var t = String(end || '').trim(), ref = '';
+  t = t.replace(/\(\s*ref(?:er[eê]ncia)?\s*[.:]?\s*([^)]*)\)?/ig, function (m, r) { ref = (ref ? ref + ' · ' : '') + r.trim(); return ' '; }).replace(/\s{2,}/g, ' ').trim();
+  var i = t.search(/\s[-–—]\s/), via = i < 0 ? t : t.slice(0, i).trim(), bairro = i < 0 ? '' : t.slice(i).replace(/^\s[-–—]\s/, '').trim();
+  return { via: via, bairro: bairro, ref: ref };
+}
+/* para o mapa vão só rua e número (o bairro às vezes está errado e o Maps não acha); sem número na rua, o bairro volta para ajudar */
+function endMapa(end) {
+  var p = partesEnd(end);
+  return (/\d/.test(p.via) || !p.bairro) ? p.via : p.via + ' - ' + p.bairro;
+}
+function detalheEnd(c) {                          /* o que aparece junto, mas não vai para o mapa */
+  var p = partesEnd(c.end), a = [];
+  if (p.bairro) a.push(p.bairro); if (p.ref) a.push(p.ref); if (c.obs) a.push(c.obs);
+  return a.join(' · ');
+}
 function linkMapa(end) {
-  var q = enderecoLimpo(end);
+  var q = enderecoLimpo(endMapa(end));
   if (CIDADE_PADRAO && !/campos|goytacazes|,\s*rj\b|\brj\b/i.test(q)) q += CIDADE_PADRAO;
   return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination=' + encodeURIComponent(q);   /* dir_action=navigate: já inicia a navegação */
 }
@@ -247,7 +266,7 @@ async function baixarOrdem(d) {                              /* traz a ordem do 
   } catch (e) { console.error('ordem (baixar):', e); ordemErro = true; }
 }
 function enderecoBusca(end) {
-  var q = enderecoLimpo(end);
+  var q = enderecoLimpo(endMapa(end));
   if (CIDADE_PADRAO && q && !/campos|goytacazes|,\s*rj\b|\brj\b/i.test(q)) q += CIDADE_PADRAO;
   return q;
 }
@@ -274,7 +293,8 @@ async function listarClientes(forcar) {
   var tudo = [];
   try {
     for (var ini = 0; ; ini += 1000) {
-      var r = await sb.from('clientes').select('id,nome,tel,end').order('id', { ascending: true }).range(ini, ini + 999);
+      var r = await sb.from('clientes').select('id,nome,tel,end,ref').order('id', { ascending: true }).range(ini, ini + 999);
+      if (r.error && /ref/i.test(r.error.message || '')) r = await sb.from('clientes').select('id,nome,tel,end').order('id', { ascending: true }).range(ini, ini + 999);   /* cadastro sem a coluna ref */
       if (r.error) throw r.error;
       var lote = r.data || []; tudo = tudo.concat(lote);
       if (lote.length < 1000) break;
@@ -299,13 +319,19 @@ function montarCards(pedidos, lista) {
     var saldo = Math.round(((p.total || 0) - (p.entrada || 0)) * 100) / 100;
     return {
       id: String(p.id), nome: (p.cliente || '—').trim() || '—',
-      end: ((p.endereco || '').trim() || (cad.end || '').trim()),       /* o endereço do pedido vale; o do cadastro é reserva */
+      end: (function () {                                              /* o endereço do pedido vale; o do cadastro é reserva (com a referência dele) */
+        var e = (p.endereco || '').trim();
+        if (e) return e;
+        e = (cad.end || '').trim();
+        if (e && (cad.ref || '').trim() && !/ref/i.test(e)) e += ' (Ref: ' + cad.ref.trim() + ')';
+        return e;
+      })(),
       tel: dig(p.telefone) || dig(cad.tel),
       obs: (p.obs || '').trim(), saldo: saldo, pago: saldo <= 0.005
     };
   });
 }
-var forcarClientes = false, clientesErro = '', VERSAO = '26/11-23h';
+var forcarClientes = false, clientesErro = '', VERSAO = '28/11-10h2';
 async function carregar() {
   if (carregando) return;
   var diaReq = dia;
@@ -359,7 +385,7 @@ function avisoTel(nome, tel) {
 }
 function htmlEnd(c) {
   if (!c.end) return '<div class="end ret">🏠 Retirada no local — sem endereço</div>';
-  return '<a class="end" href="' + esc(linkMapa(c.end)) + '"' + (NATIVO ? '' : ' target="_blank" rel="noopener"') + '>📍 ' + esc(c.end) + (c.obs ? '<small>' + esc(c.obs) + '</small>' : '') + '</a>';
+  return '<a class="end" href="' + esc(linkMapa(c.end)) + '"' + (NATIVO ? '' : ' target="_blank" rel="noopener"') + '>📍 ' + esc(partesEnd(c.end).via) + (detalheEnd(c) ? '<small>' + esc(detalheEnd(c)) + '</small>' : '') + '</a>';
 }
 function htmlSaldo(c, feito) {
   return (c.pago && !feito) ? '<span class="saldo pago">Pago ✓</span>' : '<span class="saldo">' + (c.pago ? 'Pago ✓' : brl(c.saldo)) + '</span>';
@@ -423,9 +449,9 @@ function ordemPendentes(pend) {
 function htmlLinha(c, n, feito) {
   var sel = (c.id === selId) && !feito;
   var cls = 'lh' + (sel ? ' sel' : '') + (feito ? ' f' : '') + (!c.end && !feito ? ' sp' : '');
-  var end = c.end ? (c.end + (c.obs ? ' · ' + c.obs : '')) : 'Retirada no local — sem endereço';
+  var end = c.end ? partesEnd(c.end).via : 'Retirada no local — sem endereço', det = c.end ? detalheEnd(c) : '';
   var h = '<div class="' + cls + '" data-sel="' + esc(c.id) + '"><div class="l1"><span class="n' + (n ? ' on' : '') + '">' + (feito ? '✓' : (n || '–')) + '</span><span class="nome">' + esc(c.nome) + '</span>' + htmlSaldo(c, feito) + '</div>';
-  if (!feito) h += '<div class="le">' + esc(end) + '</div>';
+  if (!feito) h += '<div class="le">' + esc(end) + '</div>' + (det ? '<div class="ld">' + esc(det) + '</div>' : '');
   if (feito) h += '<button class="btn desf" data-acao="des" data-id="' + esc(c.id) + '"><i>↩</i><span>Desfazer</span></button>';
   else if (sel) {
     h += '<div class="ac"><button class="btn ord" data-acao="ord" data-id="' + esc(c.id) + '"><span>' + (n ? '✕ Tirar da ordem' : '📍 Colocar na ordem') + '</span></button>' +
@@ -446,7 +472,7 @@ function atualizarMapa() {
   if (!DIVIDIDA) return;
   if (!c) { vazio.style.display = 'flex'; vazio.firstChild.textContent = 'Toque numa entrega para ver no mapa'; barra.style.display = 'none'; fr.style.visibility = 'hidden'; return; }
   barra.style.display = 'flex';
-  document.getElementById('mapaTit').innerHTML = '<b>' + esc(c.nome) + '</b>' + esc(c.end || 'Retirada no local');
+  document.getElementById('mapaTit').innerHTML = '<b>' + esc(c.nome) + '</b>' + esc(c.end ? partesEnd(c.end).via + (detalheEnd(c) ? ' · ' + detalheEnd(c) : '') : 'Retirada no local');
   document.getElementById('bSat').className = 'mb' + (satelite ? ' on' : '');
   var nav = document.getElementById('bNav');
   if (!c.end) { vazio.style.display = 'flex'; vazio.firstChild.textContent = 'Retirada no local — sem endereço para mostrar'; fr.style.visibility = 'hidden'; nav.style.display = 'none'; _mapaUrl = ''; return; }
