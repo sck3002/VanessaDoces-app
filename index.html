@@ -240,6 +240,7 @@ table tr:hover td{background:var(--bg);}
 .fs-cli i{font-style:normal;color:var(--brand);font-size:20px;line-height:1;}
 .fs-l2{font-size:12.5px;color:var(--text-2);margin-top:3px;display:flex;justify-content:space-between;gap:8px;align-items:baseline;}
 .fs-tel{white-space:nowrap;color:var(--brand);text-decoration:none;font-weight:600;}
+.fs-end2{font-size:12px;color:var(--text-2);margin:1px 0 0 19px;line-height:1.3;}
 .fs-end{display:block;font-size:12.5px;color:var(--text-2);margin-top:3px;text-decoration:none;line-height:1.3;}
 .fs-chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;}
 .fs-chips.um{grid-template-columns:1fr;}
@@ -265,6 +266,7 @@ table tr:hover td{background:var(--bg);}
 .fr-tot4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 8px;align-items:end;}
 .fr-tot4 small{display:block;font-size:10.5px;color:var(--text-3);text-transform:uppercase;font-weight:600;}
 .fr-tot4 b{font-size:15px;display:block;line-height:30px;}
+.fr-tap{cursor:pointer;border-radius:8px;}.fr-tap:active{background:rgba(0,0,0,.05);}
 .fr-tot4 .fr-aberto b{color:#b45309;}.fr-tot4 .fr-ok b{color:#15803d;}
 .ficha input.fr-in.fr-in{width:100%;min-height:30px !important;height:30px;padding:2px 4px !important;font-size:14px !important;font-weight:600;text-align:right;border:0 !important;border-bottom:1.5px solid #cfd4da !important;border-radius:0 !important;background:transparent !important;font-family:inherit;color:var(--text-1);}
 .ficha input.fr-in.fr-in:focus{border-bottom-color:var(--brand) !important;outline:none;}
@@ -1717,6 +1719,14 @@ function enderecoLimpo(end) {
   return q || orig;
 }
 function _linkMapa(end) { return end ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(enderecoLimpo(end)) : ''; }
+/* "Rua X, 16 - Bairro (Ref: portão)" -> rua/número, e o resto só para mostrar (nunca vai para a busca do mapa) */
+function _endDetalhe(p) {
+  const e = _endPedido(p); if (!e) return { via: '', det: '' };
+  let ref = _refDoEnd(e); const sem = _endSemRef(e);
+  const i = sem.search(/\s[-–—]\s/), via = i < 0 ? sem : sem.slice(0, i).trim(), bairro = i < 0 ? '' : sem.slice(i).replace(/^\s[-–—]\s/, '').trim();
+  if (!ref && !p.endereco) { const r = _clienteRegistro({ tel: p.telefone, nome: p.cliente }); ref = (r && r.ref) || ''; }
+  return { via, det: [bairro, ref].filter(Boolean).join(' · ') };
+}
 function _endSemRef(end) { return String(end || '').replace(/\s*\(Ref:[^)]*\)?/i, '').trim(); }
 function _refDoEnd(end) { const m = /\(Ref:\s*([^)]*)\)?/i.exec(end || ''); return m ? m[1].trim() : ''; }
 function _quando(data) {
@@ -1841,9 +1851,9 @@ function _fichaPedidoHtml(f) {
       </div>` : `
       <div class="fr-tot4">
         <div><small>Entrega</small><b>${_n2(taxa)}</b></div>
-        <div><small>Entrada</small><b>${_n2(entrada)}</b></div>
+        <div class="fr-tap" onclick="fichaPagamento('${fid}')"><small>Entrada</small><b>${_n2(entrada)}</b></div>
         <div><small>Total</small><b data-k="total">${_n2(total)}</b></div>
-        <div data-k="saldobox" class="${saldo > 0 ? 'fr-aberto' : 'fr-ok'}"><small>Saldo</small><b data-k="saldo">${_n2(saldo)}</b></div>
+        <div class="fr-tap ${saldo > 0 ? 'fr-aberto' : 'fr-ok'}" data-k="saldobox" onclick="fichaPagamento('${fid}')"><small>Saldo ›</small><b data-k="saldo">${_n2(saldo)}</b></div>
       </div>
       <div class="fr-acoes">
         <button class="prim" onclick="fichaPedidoAcao('compartilhar',${idp})"><span>📱</span>Compartilhar</button>
@@ -1858,7 +1868,7 @@ function _fichaPedidoHtml(f) {
       </div>
       <div class="fs-l2"><span>📅 ${_diaSemana(orig.data)} ${_esc(formatarData(orig.data))} · ${_quando(orig.data)}</span>
         ${orig.telefone ? _telHtml(orig.telefone) : ''}</div>
-      ${_endPedido(orig) ? `<a class="fs-end" href="${_linkMapa(_endPedido(orig))}" target="_blank" rel="noopener">📍 ${_esc(_endPedido(orig))}</a>` : ''}
+      ${_endPedido(orig) ? (() => { const d = _endDetalhe(orig); return `<a class="fs-end" href="${_linkMapa(d.via)}" target="_blank" rel="noopener">📍 ${_esc(d.via)}</a>${d.det ? `<div class="fs-end2">${_esc(d.det)}</div>` : ''}`; })() : ''}
       ${orig.evento ? `<div class="fs-obs" style="font-style:normal;">Evento: ${_esc(orig.evento)}</div>` : ''}
       ${orig.obs ? `<div class="fs-obs">📝 ${_esc(orig.obs)}</div>` : ''}
     </div>
@@ -1897,6 +1907,37 @@ async function fichaCancelar(fid) {
   if (_fichaSujo(f) && !(await uiConfirm('As alterações feitas neste pedido serão perdidas.', { titulo: 'Descartar alterações?', ok: 'Descartar', perigo: true }))) return;
   f.rasc = null;
   _fichaRender(fid);
+}
+async function fichaPagamento(fid) {              /* lança um valor recebido ou quita o saldo, sem entrar na edição */
+  const f = _fichas.find(x => x.id === fid); if (!f || f.rasc) return;
+  const idx = pedidos.findIndex(x => x.id === f.ref); if (idx < 0) return;
+  const p = pedidos[idx]; if (p.status === 'cancelado') { mostrarAviso('Pedido cancelado'); return; }
+  const saldo = Math.max(0, Math.round(((p.total || 0) - (p.entrada || 0)) * 100) / 100);
+  const brl2 = v => 'R$ ' + v.toFixed(2).replace('.', ',');
+  if (saldo <= 0) {
+    const r = await uiDialog({ titulo: 'Pedido pago', msg: `Recebido ${brl2(p.entrada || 0)} de ${brl2(p.total || 0)}.`, vertical: true, botoes: [{ t: 'Estornar pagamento', v: 'e', k: 'r' }, { t: 'Fechar', v: null, cancel: true, k: 'b' }] });
+    if (r !== 'e') return;
+    return _pagamentoGravar(idx, 0, 'Pagamento estornado');
+  }
+  const r = await uiDialog({ titulo: 'Lançar pagamento', msg: `Saldo em aberto: ${brl2(saldo)}`, campo: { valor: '', teclado: 'decimal' }, vertical: true,
+    botoes: [{ t: 'Lançar valor', v: true, k: 'b' }, { t: `Quitar saldo (${brl2(saldo)})`, v: 'q' }, { t: 'Cancelar', v: null, cancel: true }] });
+  if (r === null) return;
+  let novaEntrada;
+  if (r === 'q') novaEntrada = p.total || 0;
+  else {
+    const v = parseFloat(String(r).replace(/\./g, '').replace(',', '.'));
+    if (isNaN(v) || v <= 0) { mostrarAviso('Informe um valor válido', 'erro'); return; }
+    novaEntrada = Math.round(((p.entrada || 0) + v) * 100) / 100;
+  }
+  return _pagamentoGravar(idx, Math.min(novaEntrada, Math.max(p.total || 0, novaEntrada)), novaEntrada >= (p.total || 0) ? 'Pedido quitado' : 'Pagamento lançado');
+}
+async function _pagamentoGravar(idx, entrada, msg) {
+  const novo = JSON.parse(JSON.stringify(pedidos[idx])); novo.entrada = entrada; _recalcPedido(novo);
+  let ok = false; try { ok = await sbUpsert('pedidos', [novo]); } catch (e) { console.error(e); }
+  if (!ok) { mostrarAviso('Não foi possível salvar o pagamento', 'erro'); return; }
+  pedidos[idx] = novo;
+  registrarLog('PEDIDO', `${msg} — ${novo.cliente} | entrada R$ ${entrada.toFixed(2)}`);
+  fichaRefrescar(); _atualizarGeralDepois(); mostrarAviso(msg);
 }
 async function fichaSalvar(fid) {
   const f = _fichas.find(x => x.id === fid); if (!f || !f.rasc || f.salvando) return;
