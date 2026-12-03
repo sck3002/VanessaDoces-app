@@ -86,8 +86,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pink);width:14px;heigh
 .ic{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(60,30,20,.25),inset 0 1px 0 rgba(255,255,255,.35);flex:none}
 .ic svg{width:26px;height:26px}
 /* dock */
+#dock::-webkit-scrollbar{display:none}
+.wt .fx{margin-left:8px;height:24px;padding:0 11px;border:1px solid var(--inb);background:var(--win);color:var(--ink);border-radius:6px;font:500 12px var(--font);cursor:pointer;z-index:1}
+.wt .fx:hover{background:#ff5f57;border-color:#ff5f57;color:#fff}
 #dock:empty{display:none}
-#dock{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:6px;padding:7px 9px;background:var(--glass);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border:1px solid light-dark(rgba(255,255,255,.6),rgba(255,255,255,.08));border-radius:20px;box-shadow:0 10px 30px rgba(60,30,20,.2);z-index:8500;max-width:calc(100vw - 16px);overflow-x:auto}
+#dock{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:flex-end;gap:6px;padding:7px 9px;background:var(--glass);backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);border:1px solid light-dark(rgba(255,255,255,.6),rgba(255,255,255,.08));border-radius:20px;box-shadow:0 10px 30px rgba(60,30,20,.2);z-index:8500;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none}
 #dock button{position:relative;border:0;background:none;padding:0 1px 6px;cursor:default;transition:transform .15s ease;flex:none}
 #dock button:hover{transform:translateY(-6px) scale(1.12)}
 #dock button::after{content:"";position:absolute;left:50%;bottom:0;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink);opacity:0}
@@ -119,7 +122,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pink);width:14px;heigh
 .tl .x{background:#ff5f57}.tl .mn{background:#febc2e}.tl .mx{background:#28c840}
 .tl:hover button{color:rgba(0,0,0,.55)}
 .win:not(.act) .tl button{background:light-dark(#d9d4d0,#4a4242)}
-.wt .t{position:absolute;left:90px;right:90px;text-align:center;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
+.wt .t{position:absolute;left:180px;right:180px;text-align:center;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:none}
 .win:not(.act) .wt .t{color:var(--faint)}
 .wt .t small{font:500 10.5px var(--font);color:var(--faint);background:var(--hov);border-radius:5px;padding:1px 6px;margin-left:7px;vertical-align:1px}
 .wt .hb{margin-left:auto;width:20px;height:20px;border-radius:50%;border:1px solid var(--inb);background:var(--win);color:var(--mut);font:600 11px var(--font);cursor:default;padding:0;z-index:1}
@@ -278,7 +281,7 @@ const pnum = v => { const s = String(v == null ? '' : v).trim(); if (!s) return 
 /* ============ base de dados (no navegador) ============ */
 const KEY = 'oficio_erp_v1';
 const APP = location.hash !== '#demo';   // erp.html#demo abre com dados de demonstração, sem banco
-const bloq = (w, oque) => { avisa(w, oque + ': esse lançamento é feito no app da Vanessa. Depois use Ofício ERP › Recarregar dados do banco.'); return true; };
+const bloq = (w, oque) => { avisa(w, oque + ': esse lançamento é feito no app da Vanessa. Assim que for salvo lá, aparece aqui sozinho.'); return true; };
 const ro = (w, r) => !!(r && r.src === 'app') && (avisa(w, 'Este registro vem do app da Vanessa e só pode ser alterado lá.'), true);
 const avisaOP = w => avisa(w, 'Nesta etapa o ERP só planeja a produção. O consumo dos ingredientes é calculado pelas vendas do app, pela receita; ordens de produção ficam para a próxima etapa.');
 let DB = null;
@@ -298,7 +301,7 @@ const conta = id => byId('contas', id);
 /* ============ empresa e parâmetros ============ */
 const empresaPadrao = () => ({ razao: 'DOCE OFÍCIO CONFEITARIA LTDA', fantasia: 'Doce Ofício Confeitaria', cnpj: '12.345.678/0001-99', ie: '79.123.456', im: '45.678', regime: 'Simples Nacional', cnae: '1091-1/02',
   end: 'Rua dos Confeiteiros', num: '120', compl: '', bairro: 'Centro', cidade: 'Campos dos Goytacazes', uf: 'RJ', cep: '28010-000', tel: '(22) 2733-0000', cel: '(22) 99999-0000', email: 'contato@doceoficio.demo', site: '', logo: '',
-  usuario: 'Samuel', par: { condPadrao: 'S50', prazoEntrega: 7, freteEntrega: 10, estNeg: 'avisar', tolCusto: 10, excEmin: 6, prazoCompra: 28, parcCompra: 1, arredOP: 50, horizMRP: 14, minimoComoSeg: true, contaRec: 1, contaPag: 2 } });
+  usuario: 'Samuel', par: { condPadrao: 'S50', prazoEntrega: 7, freteEntrega: 10, estNeg: 'avisar', tolCusto: 10, excEmin: 6, prazoCompra: 28, parcCompra: 1, arredOP: 50, horizMRP: 14, minimoComoSeg: true, contaRec: 1, contaPag: 2, recEntregue: true } });
 const PAR = () => DB.empresa.par;
 const E = () => DB.empresa;
 function migrar() {
@@ -515,14 +518,15 @@ const WM = {
     const el = document.createElement('section');
     const sh = o.modal && o.parent;
     el.className = 'win new' + (sh ? ' sheet' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', o.title);
-    el.innerHTML = `<header class="wt"><div class="tl"><button class="x" title="Fechar (Esc)" aria-label="Fechar">×</button>${o.modal ? '' : '<button class="mn" title="Minimizar" aria-label="Minimizar">−</button><button class="mx" title="Tela cheia" aria-label="Tela cheia">+</button>'}</div><span class="t"></span>${o.modal ? '' : '<button class="hb" title="Ajuda (F1)" aria-label="Ajuda">?</button>'}</header><div class="wb"></div>${o.modal ? '' : '<div class="wr"></div>'}`;
+    el.innerHTML = `<header class="wt"><div class="tl"><button class="x" title="Fechar (Esc)" aria-label="Fechar">×</button>${o.modal ? '' : '<button class="mn" title="Minimizar" aria-label="Minimizar">−</button><button class="mx" title="Tela cheia" aria-label="Tela cheia">+</button>'}</div><span class="t"></span>${o.modal ? '' : '<button class="hb" title="Ajuda (F1)" aria-label="Ajuda">?</button><button class="fx" title="Fechar esta tela">✕ Fechar</button>'}</header><div class="wb"></div>${o.modal ? '' : '<div class="wr"></div>'}`;
     desk.appendChild(el);
     const W = desk.clientWidth, H = desk.clientHeight - 86, k = this.list.filter(w => !w.modal).length % 8;
-    const ww = Math.min(o.w || 760, W - 10, sh ? o.parent.el.offsetWidth - 24 : 1e9), hh = Math.min(o.h || 480, H - 10);
+    const ww = o.modal ? Math.min(o.w || 760, W - 10, sh ? o.parent.el.offsetWidth - 24 : 1e9) : Math.min(W - 20, Math.max(o.w || 760, Math.round(W * (/_F$/.test(o.code || '') ? 0.66 : 0.82))));
+    const hh = o.modal ? Math.min(o.h || 480, H - 10) : Math.max(Math.min(o.h || 480, H - 10), H - 14 - 20 - k * 26);
     let x, y;
     if (sh) { const pr = o.parent.el; x = pr.offsetLeft + (pr.offsetWidth - ww) / 2; y = pr.offsetTop + 38; }
     else if (o.modal) { x = (W - ww) / 2; y = 60; }
-    else { x = 40 + k * 28 + (o.dx || 0); y = 20 + k * 26; }
+    else { x = Math.max(10, (W - ww) / 2) + (k - 1) * 28 + (o.dx || 0); y = 14 + k * 26; }
     x = Math.max(0, Math.min(x, W - ww)); y = Math.max(0, Math.min(y, H - hh));
     Object.assign(el.style, { left: x + 'px', top: y + 'px', width: ww + 'px', height: hh + 'px' });
     const w = { id, el, key: o.key, code: o.code || '', title: o.title, modal: !!o.modal, parent: o.parent, body: $('.wb', el), o, kids: [],
@@ -556,7 +560,7 @@ const WM = {
     el.addEventListener('mousedown', () => w.focus(), true);
     $('.wt', el).addEventListener('dblclick', e => { if (!o.modal && !e.target.closest('button')) el.classList.toggle('max'); });
     $('.x', el).onclick = () => w.close();
-    if (!o.modal) { $('.mx', el).onclick = () => el.classList.toggle('max'); $('.mn', el).onclick = () => w.min(true); $('.hb', el).onclick = () => ajuda(w); }
+    if (!o.modal) { $('.mx', el).onclick = () => el.classList.toggle('max'); $('.mn', el).onclick = () => w.min(true); $('.hb', el).onclick = () => ajuda(w); $('.fx', el).onclick = () => w.close(); }
     o.build(w);
     w.focus(); setTimeout(() => el.classList.remove('new'), 200);
     const f = $('input:not([readonly]),select,textarea,.gw', w.body); f && f.focus();
@@ -621,7 +625,7 @@ const LK = {
   produto: { t: 'Pesquisa de Produtos', code: 'PESQ_PROD', rows: f => DB.produtos.filter(p => p.ativo && (!f || f.includes(p.tipo))), cod: p => p.cod, nome: p => p.nome,
     cols: [{ k: 'cod', t: 'Código', w: 60 }, { k: 'nome', t: 'Descrição', w: 260 }, { k: 'tipo', t: 'Tipo', a: 'c' }, { k: 'un', t: 'UN', a: 'c' }, { k: 'sal', t: 'Estoque', v: p => saldo(p.id), n: 3 }, { k: 'preco', t: 'Preço', n: 2 }] },
   cliente: { t: 'Pesquisa de Clientes', code: 'PESQ_CLI', rows: () => DB.pessoas.filter(p => p.tipo === 'C' && p.ativo), cod: p => p.cod, nome: p => p.nome,
-    cols: [{ k: 'cod', t: 'Código', w: 60 }, { k: 'nome', t: 'Nome', w: 260 }, { k: 'tel', t: 'Telefone' }, { k: 'cid', t: 'Cidade' }] },
+    cols: [{ k: 'cod', t: 'Código', w: 60 }, { k: 'nome', t: 'Nome', w: 260 }, { k: 'tel', t: 'Telefone' }, { k: 'cid', t: APP ? 'Endereço' : 'Cidade', w: APP ? 280 : 0 }] },
   fornecedor: { t: 'Pesquisa de Fornecedores', code: 'PESQ_FOR', rows: () => DB.pessoas.filter(p => p.tipo === 'F' && p.ativo), cod: p => p.cod, nome: p => p.nome,
     cols: [{ k: 'cod', t: 'Código', w: 60 }, { k: 'nome', t: 'Razão social', w: 280 }, { k: 'doc', t: 'CNPJ' }] },
   pessoa: { t: 'Pesquisa de Pessoas', code: 'PESQ_PES', rows: () => DB.pessoas.filter(p => p.ativo), cod: p => p.cod, nome: p => p.nome,
@@ -769,7 +773,7 @@ function telaPessoas(tipo) {
     filtros: w => fld(w, 'q', 'Nome, código ou documento', 'style="width:260px"') + fld(w, 'cid', 'Cidade', '', 170) + `<div class="f">${ck(w, 'at', 'Somente ativos', true)}</div>`,
     dados: w => DB.pessoas.filter(p => p.tipo === tipo && contem(p.cod + ' ' + p.nome + ' ' + p.doc, w.$('q').value) && contem(p.cid, w.$('cid').value) && (p.ativo || !w.$('at').checked)),
     sort: 'nome',
-    cols: [{ k: 'cod', t: 'Código', w: 60 }, { k: 'nome', t: C ? 'Nome' : 'Razão social', w: 280 }, { k: 'doc', t: 'CPF/CNPJ', w: 140 }, { k: 'tel', t: 'Telefone' }, { k: 'cid', t: 'Cidade' },
+    cols: [{ k: 'cod', t: 'Código', w: 60 }, { k: 'nome', t: C ? 'Nome' : 'Razão social', w: 280 }, { k: 'doc', t: 'CPF/CNPJ', w: 140 }, { k: 'tel', t: 'Telefone' }, { k: 'cid', t: APP ? 'Endereço' : 'Cidade', w: APP ? 280 : 0 },
       { k: 'mov', t: C ? 'Comprou (R$)' : 'Compras (R$)', n: 2, tot: 'sum', v: p => C ? DB.pedidos.filter(x => x.cliente === p.id && x.status === 'Entregue').reduce((s, x) => s + totPed(x), 0) : DB.titulos.filter(t => t.tipo === 'P' && t.pessoa === p.id && t.status !== 'Cancelado').reduce((s, t) => s + t.valor, 0) }],
     abrir: r => formPessoa(tipo, r.id),
     acoes: [['Novo', () => formPessoa(tipo)], ['Alterar', (w, r) => precisa(w, r) && formPessoa(tipo, r.id)], ...(C ? [['Novo pedido', (w, r) => formPedido(null, r && r.id)]] : [])],
@@ -780,7 +784,7 @@ function formPessoa(tipo, id) {
   const C = tipo === 'C', P = id ? pess(id) : { id: 0, cod: String(1000 + DB.pessoas.length + 1), tipo, nome: '', doc: '', tel: '', cid: 'Campos dos Goytacazes', ativo: true };
   WM.open({ key: 'pes' + (id || 'n' + Date.now()), code: C ? 'CAD_CLI_F' : 'CAD_FOR_F', title: (C ? 'Cliente ' : 'Fornecedor ') + (id ? P.cod + ' - ' + P.nome : '(novo)'), w: 720, h: 470, build(w) {
     w.body.innerHTML = `${tabs(w, ['Dados', C ? 'Pedidos' : 'Títulos'])}<div class="pane on"><fieldset><legend>Dados cadastrais</legend><div class="row">${fld(w, 'cod', 'Código', '', 90)}${fld(w, 'nome', C ? 'Nome' : 'Razão social', 'style="width:400px"')}${ck(w, 'ativo', 'Ativo', P.ativo)}</div>
-      <div class="row" style="margin-top:6px">${fld(w, 'doc', 'CPF/CNPJ', '', 170)}${fld(w, 'tel', 'Telefone', '', 150)}${fld(w, 'cid', 'Cidade', '', 220)}</div></fieldset></div>
+      <div class="row" style="margin-top:6px">${fld(w, 'doc', 'CPF/CNPJ', '', 170)}${fld(w, 'tel', 'Telefone', '', 150)}${fld(w, 'cid', APP ? 'Endereço' : 'Cidade', '', APP ? 460 : 220)}</div></fieldset></div>
       <div class="pane"><div data-f="h"></div></div>
       <div class="acts"><span class="sp"></span><button class="b p" data-f="grava">Gravar</button><button class="b" data-f="canc">Cancela</button></div>`;
     for (const k of ['cod', 'nome', 'doc', 'tel', 'cid']) w.$(k).value = P[k];
@@ -1370,7 +1374,7 @@ $('#dock').addEventListener('click', e => { const b = e.target.closest('button')
   const c = b.dataset.c, ws = WM.list.filter(w => !w.modal && w.code === c); if (ws.length) { ws.forEach(w => w.min(false)); ws.at(-1).focus(); } else abrir(c); });
 
 /* ============ barra de menus ============ */
-const MENU = [['Ofício ERP', [['Sobre o Ofício ERP', () => sobre()], '-', ['Parâmetros e empresa…', () => abrir('PAR_EMP')], '-', [APP ? 'Recarregar dados do banco' : 'Restaurar dados de demonstração', () => restaurar()], ...(APP ? ['-', ['Sair', () => sair()]] : [])], 1],
+const MENU = [['Ofício ERP', [['Sobre o Ofício ERP', () => sobre()], '-', ['Parâmetros e empresa…', () => abrir('PAR_EMP')], '-', [APP ? 'Atualizar agora' : 'Restaurar dados de demonstração', () => restaurar()], ...(APP ? ['-', ['Sair', () => sair()]] : [])], 1],
   ['Cadastros', ['CAD_PROD', 'CAD_CLI', 'CAD_FOR']], ['Vendas', ['PED_VEN', 'PED_VEN_N']], ['Compras', ['ENT_COM', 'ENT_COM_N']], ['Estoque', ['POS_EST', 'KARDEX', 'AJU_EST']], ['Produção', ['PCP_MRP', 'PCP_OP']],
   ['Financeiro', ['FIN_REC', 'FIN_PAG', '-', 'FIN_FLX', 'FIN_DRE']], ['Relatórios', ['R_GER', 'EST_PAI', '-', ['Vendas por cliente', () => relVendas('cli')], ['Vendas por produto', () => relVendas('prod')], ['Estoque valorizado', () => relEstoque('normal')], ['Folha de contagem', () => relEstoque('contagem')]]],
   ['Janela', [['Mostrar tela inicial', () => abrir('INICIO')], ['Organizar em cascata', () => WM.cascade()], ['Fechar todas', () => WM.list.slice().forEach(w => w.close(true))]]],
@@ -1378,8 +1382,8 @@ const MENU = [['Ofício ERP', [['Sobre o Ofício ERP', () => sobre()], '-', ['Pa
 const LOGO = '<svg class="logo" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#d94d7d"/><path d="M6 13a6 6 0 0 1 12 0z" fill="#fff"/><path d="M6.5 13h11l-1.3 6H7.8z" fill="#f9d0df"/><circle cx="12" cy="5.6" r="1.5" fill="#fff"/></svg>';
 function menuRender() {
   $('#mbar').innerHTML = LOGO + MENU.map(([n, its, app], k) => `<div class="mi"><button class="${app ? 'app' : ''}" data-m="${k}" aria-haspopup="true">${esc(n)}</button><div class="dd">${its.map((it, j) => it === '-' ? '<hr>' : `<button data-m="${k}" data-j="${j}">${esc(Array.isArray(it) ? it[0] : TELAS[it][0])}${Array.isArray(it) ? '' : `<small>${it}</small>`}</button>`).join('')}</div></div>`).join('')
-    + `<div id="mright"><span class="emp">${esc(E().fantasia)}</span><button id="mSpot" aria-label="Buscar (Ctrl+K)"><svg width="14" height="14" viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 10l4.5 4.5" stroke="currentColor" stroke-width="1.8"/></svg><kbd>Ctrl K</kbd></button><span id="clock"></span></div>`;
-  $('#mSpot').onclick = () => spot(); tick();
+    + `<div id="mright">${APP ? '<span id="live" class="emp" style="display:flex;align-items:center;color:var(--mut)"></span>' : ''}<span class="emp">${esc(E().fantasia)}</span><button id="mSpot" aria-label="Buscar (Ctrl+K)"><svg width="14" height="14" viewBox="0 0 16 16"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 10l4.5 4.5" stroke="currentColor" stroke-width="1.8"/></svg><kbd>Ctrl K</kbd></button><span id="clock"></span></div>`;
+  $('#mSpot').onclick = () => spot(); tick(); if (APP) liveRender();
 }
 $('#mbar').addEventListener('click', e => { const b = e.target.closest('.mi button'); if (!b) return; const mi = b.closest('.mi');
   if (b.dataset.j == null) { const on = !mi.classList.contains('on'); $$('.mi').forEach(x => x.classList.remove('on')); mi.classList.toggle('on', on); return; }
@@ -1486,7 +1490,7 @@ function telaParametros(sec = 0) {
         <fieldset><legend>Nova entrada de compra</legend><div class="row">${fld(w, 'parcCompra', 'Parcelas padrão', 'class="in num"', 130)}${fld(w, 'prazoCompra', 'Intervalo entre parcelas (dias)', 'class="in num"', 210)}</div></fieldset></div>
       <div class="sp2"><h2>Produção</h2><fieldset><legend>Planejamento (MRP)</legend><div class="row">${fld(w, 'horizMRP', 'Horizonte padrão (dias)', 'class="in num"', 170)}${fld(w, 'arredOP', 'Arredondar produção para múltiplos de', 'class="in num"', 250)}<div class="f">${ck(w, 'minimoComoSeg', 'Somar estoque mínimo à compra sugerida', p.minimoComoSeg)}</div></div></fieldset>
         <p class="note">As massas (semiacabados) são sempre arredondadas pelo rendimento da receita delas; o arredondamento acima vale para os produtos acabados.</p></div>
-      <div class="sp2"><h2>Financeiro</h2><fieldset><legend>Contas padrão na baixa</legend><div class="row">${sel(w, 'contaRec', 'Recebimentos', DB.contas.map(c => [c.id, c.nome]), 200)}${sel(w, 'contaPag', 'Pagamentos', DB.contas.map(c => [c.id, c.nome]), 200)}</div></fieldset>
+      <div class="sp2"><h2>Financeiro</h2>${APP ? `<fieldset><legend>Recebimento dos pedidos do app</legend><div class="row">${ck(w, 'recEntregue', 'Considerar recebido na data da entrega todo pedido entregue (o app não controla recebimentos)', p.recEntregue !== false)}</div></fieldset>` : ''}<fieldset><legend>Contas padrão na baixa</legend><div class="row">${sel(w, 'contaRec', 'Recebimentos', DB.contas.map(c => [c.id, c.nome]), 200)}${sel(w, 'contaPag', 'Pagamentos', DB.contas.map(c => [c.id, c.nome]), 200)}</div></fieldset>
         <fieldset><legend>Contas financeiras</legend><div data-f="cg" style="min-height:120px"></div><div class="row" style="margin-top:8px">${fld(w, 'cn', 'Nova conta', 'placeholder="Ex.: CONTA POUPANÇA"', 220)}${sel(w, 'ct', 'Tipo', ['Banco', 'Caixa', 'Aplicação'], 130)}${fld(w, 'cs', 'Saldo inicial', 'class="in num"', 120)}<button class="b" data-f="cadd">Incluir conta</button></div></fieldset></div>
       <div class="sp2"><h2>Dados e backup</h2><p class="note">Neste protótipo os dados ficam guardados no seu navegador. Copie um backup de tempos em tempos e guarde num arquivo de texto.</p>
         <fieldset><legend>Backup</legend><div class="row"><button class="b" data-f="bcp">Copiar backup (JSON)</button><label class="b" style="display:inline-flex;align-items:center">Restaurar de arquivo…<input type="file" accept=".json,.txt,application/json,text/plain" hidden data-f="bfile"></label></div>
@@ -1517,10 +1521,10 @@ function telaParametros(sec = 0) {
       if (!w.$('razao').value.trim()) { go(0); return avisa(w, 'Informe a razão social.'); }
       for (const k of ['razao', 'fantasia', 'cnpj', 'ie', 'im', 'cnae', 'regime', 'usuario', 'end', 'num', 'compl', 'bairro', 'cidade', 'cep', 'tel', 'cel', 'email', 'site']) e[k] = w.$(k).value.trim();
       e.uf = w.$('uf').value.trim().toUpperCase(); e.logo = logo;
-      Object.assign(p, { condPadrao: w.$('condPadrao').value, contaRec: +w.$('contaRec').value, contaPag: +w.$('contaPag').value, estNeg: w.$('negB').checked ? 'bloquear' : 'avisar', minimoComoSeg: w.$('minimoComoSeg').checked });
+      Object.assign(p, { condPadrao: w.$('condPadrao').value, contaRec: +w.$('contaRec').value, contaPag: +w.$('contaPag').value, estNeg: w.$('negB').checked ? 'bloquear' : 'avisar', minimoComoSeg: w.$('minimoComoSeg').checked, recEntregue: APP ? w.$('recEntregue').checked : p.recEntregue !== false });
       for (const k of ['prazoEntrega', 'tolCusto', 'excEmin', 'prazoCompra', 'horizMRP']) p[k] = Math.max(0, Math.round(pnum(w.$(k).value)));
       p.parcCompra = Math.max(1, Math.round(pnum(w.$('parcCompra').value))); p.arredOP = Math.max(1, Math.round(pnum(w.$('arredOP').value)));
-      w.dirty = false; menuRender(); WM.refreshAll(w); toast('Parâmetros gravados.');
+      w.dirty = false; menuRender(); WM.refreshAll(w); toast('Parâmetros gravados.'); if (APP) { SIG = ''; agendar(800); }
     };
     w.$('grava').onclick = w.save; w.$('canc').onclick = () => w.close();
   } });
@@ -1552,6 +1556,9 @@ const SUPA_URL = 'https://stwqlmxymyixgbwxynxh.supabase.co';
 const SUPA_KEY = 'sb_publishable_jBjgD5yEzdHdGT1pEZ6Jkw_kj3lowPV';
 const OVL_ID = 'principal';
 let SB = null, OVL_T = null, OVL_JSON = '', SEM_TAB = false;
+// ids estáveis entre atualizações: a mesma chave do app recebe sempre o mesmo id interno
+const IDK = new Map(), SEQK = {};
+const kid = (t, key) => { const k = t + '|' + key; let id = IDK.get(k); if (id == null) { id = SEQK[t] = (SEQK[t] || 0) + 1; IDK.set(k, id); } return id; };
 const nmz = s => String(s == null ? '' : s).trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const dig = s => String(s == null ? '' : s).replace(/\D/g, '');
 
@@ -1578,12 +1585,12 @@ function catDespesa(nome) {
 
 function montarDoApp(A, O) {
   const emp = Object.assign(empresaPadrao(), { razao: 'VANESSA DOCES FINOS', fantasia: 'Vanessa Doces Finos', cnpj: '', ie: '', im: '', regime: '', cnae: '', end: '', num: '', bairro: '', cep: '', tel: '', cel: '', email: '' });
-  DB = { seq: {}, produtos: [], pessoas: [], pedidos: [], compras: [], ops: [], titulos: [], movs: [], contas: [], ver: 1, empresa: O.empresa || emp };
+  DB = { seq: SEQK, produtos: [], pessoas: [], pedidos: [], compras: [], ops: [], titulos: [], movs: [], contas: [], ver: 1, empresa: O.empresa || emp };
   DB.contas = Array.isArray(O.contas) && O.contas.length ? O.contas : [{ id: 1, nome: 'CAIXA', tipo: 'Caixa', saldoIni: 0 }, { id: 2, nome: 'CONTA CORRENTE', tipo: 'Banco', saldoIni: 0 }];
-  DB.seq.cta = Math.max(0, ...DB.contas.map(c => +c.id || 0));
+  DB.seq.cta = Math.max(DB.seq.cta || 0, ...DB.contas.map(c => +c.id || 0));
   const usados = new Set(), codU = c => { let k = String(c), n = 2; while (usados.has(k)) k = c + '-' + n++; usados.add(k); return k; };
   const KEYP = new Map();
-  const addP = o => { const P = Object.assign({ id: nid('prod'), src: 'app', grupo: '', ncm: '', preco: 0, cm: 0, emin: 0, lote: 1, ficha: [], ativo: true, un: 'UN' }, o); P.cod = codU(P.cod); DB.produtos.push(P); KEYP.set(P.key, P.id); return P.id; };
+  const addP = o => { const P = Object.assign({ src: 'app', grupo: '', ncm: '', preco: 0, cm: 0, emin: 0, lote: 1, ficha: [], ativo: true, un: 'UN' }, o); P.id = kid('prod', P.key); P.cod = codU(P.cod); DB.produtos.push(P); KEYP.set(P.key, P.id); return P.id; };
 
   // insumos (tipos de insumo do app) → matéria-prima, na unidade de uso
   const TI = new Map(A.tipos_insumos.map(t => [nmz(t.nome), t]));
@@ -1616,7 +1623,7 @@ function montarDoApp(A, O) {
       if (Array.isArray(x.ficha)) P.ficha = x.ficha.map(f => { let id = KEYP.get(f.k); if (!id && /^app:ins:/.test(f.k)) id = ensureMP(f.k.slice(8)).id; return id && id !== P.id ? { prod: id, qtd: +f.q || 0 } : null; }).filter(f => f && f.qtd > 0); } }
 
   // pessoas
-  const pesP = o => { const pe = Object.assign({ id: nid('pes'), src: 'app', doc: '', tel: '', cid: '', ativo: true }, o); DB.pessoas.push(pe); return pe.id; };
+  const pesP = o => { const pe = Object.assign({ src: 'app', doc: '', tel: '', cid: '', ativo: true }, o); pe.id = kid('pes', pe.key); DB.pessoas.push(pe); return pe.id; };
   const KC = new Map(), KCN = new Map();
   for (const c of A.clientes) { const id = pesP({ key: 'app:cli:' + c.id, cod: c.codigo != null ? String(c.codigo) : '', tipo: 'C', nome: String(c.nome || '').toUpperCase(), tel: c.tel || '', cid: c.end || '' });
     const d = dig(c.tel || c.id).slice(-9); if (d) KC.set(d, id); KCN.set(nmz(c.nome), id); }
@@ -1637,9 +1644,9 @@ function montarDoApp(A, O) {
       const m = MP.get(nmz(x.nome));
       if (m && usaMP.has(m.id)) itens.push({ prod: m.id, qtd: r2((+x.estoque || 0) * m.fator), custo: (+x.preco || 0) / m.fator, cartao: !!x.cartao });
       else desp.push({ cat: catDespesa(x.nome), pes: FORN, v, h: x.nome + (x.cartao ? ' (cartão)' : '') }); }
-    const tit = (o, k) => DB.titulos.push(Object.assign({ id: nid('tit'), src: 'app', pagoApp: true, key: k, tipo: 'P', emissao: d, venc: d, status: 'Pago', dtPag: d, conta: cPag, juros: 0, descB: 0 }, o, { pago: o.valor }));
+    const tit = (o, k) => DB.titulos.push(Object.assign({ id: kid('tit', k), src: 'app', pagoApp: true, key: k, tipo: 'P', emissao: d, venc: d, status: 'Pago', dtPag: d, conta: cPag, juros: 0, descB: 0 }, o, { pago: o.valor }));
     desp.forEach((x, k) => tit({ pessoa: x.pes, doc: 'APP ' + dbr(d).slice(0, 5), origem: 'MAN', valor: x.v, cat: x.cat, hist: x.h }, 'app:desp:' + d + ':' + k));
-    if (itens.length) { const c = { id: nid('nf'), src: 'app', key: 'app:nf:' + d, nf: 'APP-' + d.replace(/-/g, ''), forn: FORN, emissao: d, itens: itens.map(({ prod, qtd, custo }) => ({ prod, qtd, custo })), frete: 0, parcelas: 1, prazo: 0, status: 'Efetivada', obs: 'Gastos lançados no app' };
+    if (itens.length) { const c = { id: kid('nf', 'app:nf:' + d), src: 'app', key: 'app:nf:' + d, nf: 'APP-' + d.replace(/-/g, ''), forn: FORN, emissao: d, itens: itens.map(({ prod, qtd, custo }) => ({ prod, qtd, custo })), frete: 0, parcelas: 1, prazo: 0, status: 'Efetivada', obs: 'Gastos lançados no app' };
       DB.compras.push(c); const tot = totNF(c);
       tit({ pessoa: FORN, doc: 'NF ' + c.nf, origem: 'NF', origemId: c.id, valor: tot, cat: 'Compras de insumos', hist: 'Compras do dia ' + dbr(d) + (itens.some(i => i.cartao) ? ' (cartão)' : '') }, c.key);
       if (d <= H) ev.push({ d, o: 0, f: () => c.itens.forEach(i => mov(i.prod, d, 'E', i.qtd, i.custo, 'Compra', 'NF ' + c.nf)) }); } }
@@ -1657,17 +1664,17 @@ function montarDoApp(A, O) {
       return { prod: pid, qtd: +i.qtd || 0, preco: +i.valor || 0 }; }).filter(i => i.qtd);
     const frete = +x.taxaEntrega || 0, soma = r2(itens.reduce((s, i) => s + i.qtd * i.preco, 0) + frete), total = x.total != null ? +x.total : soma, entrada = +x.entrada || 0;
     const st = String(x.status || '').toLowerCase() === 'cancelado' ? 'Cancelado' : ent <= H ? 'Entregue' : 'Confirmado';
-    const p = { id: nid('pv'), src: 'app', key: 'app:ped:' + x.id, num: String(nid('pvn')).padStart(6, '0'), cliente: cli, emissao: emi, entrega: ent, cond: entrada > 0 ? 'S50' : 'AV', itens, frete, desc: Math.max(0, r2(soma - total)), status: st, obs: [x.evento, x.obs].filter(Boolean).join(' · ') };
+    const p = { id: kid('pv', 'app:ped:' + x.id), src: 'app', key: 'app:ped:' + x.id, num: String(kid('pvn', 'app:ped:' + x.id)).padStart(6, '0'), cliente: cli, emissao: emi, entrega: ent, cond: entrada > 0 ? 'S50' : 'AV', itens, frete, desc: Math.max(0, r2(soma - total)), status: st, obs: [x.evento, x.obs].filter(Boolean).join(' · ') };
     if (st === 'Entregue') p.dtEntrega = ent;
     DB.pedidos.push(p);
     if (st !== 'Cancelado') {
-      const tR = (o, k) => { const t = Object.assign({ id: nid('tit'), src: 'app', key: k, tipo: 'R', pessoa: cli, origem: 'PV', origemId: p.id, emissao: emi, cat: 'Venda de produtos', status: 'Aberto' }, o);
+      const tR = (o, k) => { const t = Object.assign({ id: kid('tit', k), src: 'app', key: k, tipo: 'R', pessoa: cli, origem: 'PV', origemId: p.id, emissao: emi, cat: 'Venda de produtos', status: 'Aberto' }, o);
         if (t.status === 'Aberto' && baixas[k]) { const b = baixas[k]; Object.assign(t, { status: 'Pago', dtPag: b.dtPag, conta: +b.conta || cRec, juros: +b.juros || 0, descB: +b.descB || 0 }); t.pago = r2(t.valor + t.juros - t.descB); }
         DB.titulos.push(t); };
       const pg = (d, v) => ({ status: 'Pago', pagoApp: true, dtPag: d, conta: cRec, juros: 0, descB: 0, pago: v });
       if (entrada > 0) tR(Object.assign({ doc: 'PV ' + p.num + '/1', venc: emi, valor: r2(entrada), hist: 'Entrada do pedido ' + p.num }, pg(emi, r2(entrada))), p.key + ':e');
       const saldo = r2(total - entrada);
-      if (saldo > 0.004) tR(Object.assign({ doc: 'PV ' + p.num + '/' + (entrada > 0 ? 2 : 1), venc: ent, valor: saldo, hist: 'Saldo do pedido ' + p.num }, String(x.status).toLowerCase() === 'pago' ? pg(ent <= H ? ent : H, saldo) : {}), p.key + ':s');
+      if (saldo > 0.004) tR(Object.assign({ doc: 'PV ' + p.num + '/' + (entrada > 0 ? 2 : 1), venc: ent, valor: saldo, hist: 'Saldo do pedido ' + p.num }, String(x.status).toLowerCase() === 'pago' ? pg(ent <= H ? ent : H, saldo) : st === 'Entregue' && par.recEntregue !== false ? pg(ent, saldo) : {}), p.key + ':s');
     }
     if (st === 'Entregue') ev.push({ d: ent, o: 1, f: () => { for (const i of itens) { const P = prod(i.prod), c = custoFicha(i.prod);
       if (P.ficha.length) { mov(i.prod, ent, 'E', i.qtd, c, 'Produção (app)', 'PV ' + p.num); for (const f of P.ficha) consumir(f.prod, f.qtd * i.qtd / (P.lote || 1), ent, 'PV ' + p.num); }
@@ -1677,7 +1684,7 @@ function montarDoApp(A, O) {
   ev.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.o - b.o).forEach(e => e.f());
 
   // títulos lançados no ERP
-  for (const t of O.titulos || []) { const pe = KPE.get(t.pk); if (!pe) continue; const n = Object.assign({}, t, { id: nid('tit'), pessoa: pe, src: 'erp' }); delete n.pk; DB.titulos.push(n); }
+  for (const t of O.titulos || []) { const pe = KPE.get(t.pk); if (!pe) continue; if (!t.key) t.key = 'erp:tit:' + Math.random().toString(36).slice(2, 10); const n = Object.assign({}, t, { id: kid('tit', t.key), pessoa: pe, src: 'erp' }); delete n.pk; DB.titulos.push(n); }
 }
 
 // o que é do ERP, com referências por chave (os ids internos mudam a cada carga)
@@ -1687,10 +1694,10 @@ function overlay() {
   for (const P of DB.produtos) { const x = {}; if (P.ncm) x.ncm = P.ncm; if (P.emin) x.emin = P.emin; if (P.rec && (P.rec.modo || P.rec.peso || P.rec.tempo || P.rec.validade || P.rec.alerg)) x.rec = P.rec;
     if (P.tipo === 'EM') x.tipo = 'EM'; if (P.tipo === 'SA') { x.lote = P.lote; x.un = P.un; x.ficha = P.ficha.map(f => ({ k: kP(f.prod), q: f.qtd })); }
     if (Object.keys(x).length) o.prod[P.key] = x; }
-  for (const pe of DB.pessoas) if (pe.src !== 'app') { if (!pe.key) pe.key = 'erp:pes:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); const c = Object.assign({}, pe); delete c.id; delete c.src; o.pessoas.push(c); }
+  for (const pe of DB.pessoas) if (pe.src !== 'app') { if (!pe.key) { pe.key = 'erp:pes:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); IDK.set('pes|' + pe.key, pe.id); } const c = Object.assign({}, pe); delete c.id; delete c.src; o.pessoas.push(c); }
   for (const t of DB.titulos) {
     if (t.src === 'app') { if (t.status === 'Pago' && !t.pagoApp) o.baixas[t.key] = { dtPag: t.dtPag, conta: t.conta, juros: t.juros || 0, descB: t.descB || 0 }; continue; }
-    const c = Object.assign({}, t, { pk: kPe(t.pessoa) }); delete c.id; delete c.pessoa; delete c.src; o.titulos.push(c); }
+    if (!t.key) { t.key = 'erp:tit:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); IDK.set('tit|' + t.key, t.id); } const c = Object.assign({}, t, { pk: kPe(t.pessoa) }); delete c.id; delete c.pessoa; delete c.src; o.titulos.push(c); }
   for (const m of DB.movs) if (m.origem === 'Ajuste inventário') o.ajustes.push({ k: kP(m.prod), data: m.data, tipo: m.tipo, qtd: m.qtd, doc: m.doc });
   return o;
 }
@@ -1721,16 +1728,62 @@ function telaLogin() {
     if (error) { b.disabled = false; $('#lgErr').textContent = 'E-mail ou senha inválidos.'; return; }
     carregarApp(); };
 }
+const TAB_APP = ['pedidos', 'produtos', 'insumos', 'clientes', 'tipos_insumos', 'tipos_massa', 'tabelas_preco'];
+let LIVE = 'off', SIG = '', CANAL = null, PEND = null, POLL = null, SYNC = false;
+async function lerApp() {
+  const [ped, pro, ins, cli, ti, tm, tp] = await Promise.all([...TAB_APP.slice(0, 6).map(t => sbTudo(t)), sbTudo('tabelas_preco', true)]);
+  return { pedidos: ped, produtos: pro, insumos: ins, clientes: cli, tipos_insumos: ti, tipos_massa: tm, tabelas_preco: tp || [] };
+}
+function aplicar(A, ov, vivo) {
+  SEM_TAB = ov === null;
+  const O = ((ov || []).find(r => r.id === OVL_ID) || {}).dados || {};
+  // fichas abertas são reabertas com os dados novos, no mesmo lugar
+  const abertas = vivo ? WM.list.filter(w => !w.modal && (/_F$/.test(w.code) || w.code === 'PAR_EMP')).map(w => ({ key: w.key, code: w.code, st: { left: w.el.style.left, top: w.el.style.top, width: w.el.style.width, height: w.el.style.height }, max: w.el.classList.contains('max'), hid: w.el.classList.contains('hid') })) : [];
+  abertas.forEach(a => { const w = WM.list.find(x => x.key === a.key); w && w.close(true); });
+  montarDoApp(A, O); migrar(); rebuildSaldo(); OVL_JSON = JSON.stringify(overlay()); SIG = JSON.stringify(A);
+  menuRender(); dockRender(); homeRender();
+  if (!vivo) return;
+  for (const a of abertas) { const m = /^(prod|pes|pv|nf)(\d+)$/.exec(a.key || ''); const id = m && +m[2];
+    if (a.code === 'PAR_EMP') telaParametros();
+    else if (m && m[1] === 'prod' && prod(id)) formProduto(id); else if (m && m[1] === 'pv' && byId('pedidos', id)) formPedido(id);
+    else if (m && m[1] === 'nf' && byId('compras', id)) formCompra(id); else if (m && m[1] === 'pes' && pess(id)) formPessoa(pess(id).tipo, id);
+    const w = WM.list.find(x => x.key === a.key); if (w) { Object.assign(w.el.style, a.st); w.el.classList.toggle('max', a.max); if (a.hid) w.min(true); } }
+  WM.list.forEach(w => !/_F$/.test(w.code) && w.refresh());
+}
+function liveRender() {
+  const e = $('#live'); if (!e) return;
+  const m = { on: ['var(--ok)', 'Ao vivo'], sync: ['var(--pink)', 'Atualizando…'], poll: ['var(--warn)', 'Online · confere a cada 20 s'], off: ['var(--bad)', 'Sem conexão'] }[LIVE];
+  e.innerHTML = `<i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${m[0]};margin-right:5px"></i>${m[1]}`;
+}
+const setLive = v => { LIVE = v; liveRender(); };
+function agendar(ms) { clearTimeout(PEND); PEND = setTimeout(sincronizar, ms); }
+async function sincronizar() {
+  if (!DB || !SB || SYNC || document.hidden) return;
+  if (WM.list.some(w => w.dirty || w.modal)) return agendar(3000);      // espera você terminar o que está editando
+  SYNC = true; const antes = LIVE;
+  try {
+    const A = await lerApp(), sig = JSON.stringify(A);
+    if (sig !== SIG) { setLive('sync'); await salvarAgora(); aplicar(A, await sbTudo('erp_estado', true), true); }
+    setLive(CANAL && CANAL.state === 'joined' ? 'on' : 'poll');
+  } catch (e) { console.warn('Atualização falhou:', e); setLive('off'); }
+  finally { SYNC = false; if (LIVE === 'sync') setLive(antes); }
+}
+function ligarAoVivo() {
+  if (CANAL) return;
+  CANAL = SB.channel('oficio-erp');
+  TAB_APP.forEach(t => CANAL.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => agendar(500)));
+  CANAL.subscribe(st => { if (st === 'SUBSCRIBED') setLive('on'); else if (['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(st)) setLive('poll'); });
+  // rede de segurança: confere também a cada 20 s (60 s com o tempo real ativo) e ao voltar para a janela
+  const ciclo = () => { POLL = setTimeout(() => { agendar(0); ciclo(); }, LIVE === 'on' ? 60000 : 20000); }; ciclo();
+  addEventListener('focus', () => agendar(0));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) agendar(0); });
+  addEventListener('online', () => agendar(0)); addEventListener('offline', () => setLive('off'));
+}
 async function carregarApp(msg) {
   telaAguarde(msg || 'Carregando dados do app…');
   try {
-    const nomes = ['pedidos', 'produtos', 'insumos', 'clientes', 'tipos_insumos', 'tipos_massa'];
-    const [ped, pro, ins, cli, ti, tm, tp, ov] = await Promise.all([...nomes.map(t => sbTudo(t)), sbTudo('tabelas_preco', true), sbTudo('erp_estado', true)]);
-    SEM_TAB = ov === null;
-    const O = ((ov || []).find(r => r.id === OVL_ID) || {}).dados || {};
-    montarDoApp({ pedidos: ped, produtos: pro, insumos: ins, clientes: cli, tipos_insumos: ti, tipos_massa: tm, tabelas_preco: tp || [] }, O);
-    migrar(); rebuildSaldo(); OVL_JSON = JSON.stringify(overlay());
-    menuRender(); dockRender(); homeRender();
+    const [A, ov] = await Promise.all([lerApp(), sbTudo('erp_estado', true)]);
+    aplicar(A, ov, false); setLive('poll'); ligarAoVivo();
     if (SEM_TAB) toast('Tabela erp_estado não encontrada: rode o SQL no Supabase. Até lá, o que você alterar no ERP não fica gravado.', 1);
   } catch (e) { console.error(e); DB = null; telaErro(e && e.message || String(e)); }
 }
@@ -1741,7 +1794,7 @@ async function iniciarApp() {
   if (!data || !data.session) return telaLogin();
   carregarApp();
 }
-async function recarregar() { await salvarAgora(); WM.list.slice().forEach(w => w.close(true)); await carregarApp('Recarregando dados do app…'); if (DB) toast('Dados recarregados do app.'); }
+async function recarregar() { SIG = ''; await sincronizar(); toast('Dados conferidos com o app.'); }
 async function sair() { await salvarAgora(); await SB.auth.signOut(); location.reload(); }
 
 /* ============ início ============ */
