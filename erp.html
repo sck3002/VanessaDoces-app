@@ -188,7 +188,11 @@ table.g td{padding:3px 9px;white-space:nowrap;height:25px}
 table.g td.r,table.g th.r{text-align:right}table.g td.c,table.g th.c{text-align:center}
 table.g .i{display:none}
 table.g tbody tr:nth-child(even) td{background:var(--stripe)}
+table.g tr.mk td{background:var(--pink2)}
 table.g tr.sel td{background:var(--pink)!important;color:#fff}
+table.g td.mk,table.g th.mk{width:26px;padding:0 4px}
+table.g tr.sel .pbar{background:rgba(255,255,255,.3)!important}
+table.g tr.sel .pbar>div{background:#fff!important}
 table.g tr.sel .neg{color:#fff;font-weight:600}
 table.g tfoot td{position:sticky;bottom:0;background:var(--grp);border-top:1px solid var(--line);font-weight:600}
 .neg{color:var(--bad)}
@@ -593,29 +597,84 @@ function toast(t, erro) { $$('.toast').forEach(x => x.remove()); const d = docum
 // cols: [{k,t,w,a:'r'|'c',f:(v,row)=>html (já escapado), s:(row)=>valor p/ ordenar, tot:'sum'|fn}]
 function grid(host, cfg) {
   host.classList.add('gw'); host.tabIndex = 0;
-  const G = { rows: [], sel: -1, sk: cfg.sort || null, sd: cfg.desc ? -1 : 1, cfg };
-  const val = (c, r) => typeof c.v === 'function' ? c.v(r) : r[c.k];
+  const G = { rows: [], sel: -1, sk: cfg.sort || null, sd: cfg.desc ? -1 : 1, cfg, marks: new Set(), lastM: -1 };
+  const M = !!cfg.multi;
+  const val = G.val = (c, r) => typeof c.v === 'function' ? c.v(r) : r[c.k];
   const cell = (c, r) => { const v = val(c, r); return c.f ? c.f(v, r) : c.n != null ? (v === '' || v == null ? '' : `<span class="${v < 0 ? 'neg' : ''}">${nf(v, c.n)}</span>`) : c.d ? dbr(v) : esc(v); };
+  const cls = c => c.a || (c.n != null ? 'r' : '');
   G.render = () => {
     if (G.sk) { const c = cfg.cols.find(c => c.k === G.sk); if (c) G.rows.sort((a, b) => { const x = val(c, a), y = val(c, b); return (x > y ? 1 : x < y ? -1 : 0) * G.sd; }); }
-    const tot = cfg.cols.some(c => c.tot);
-    host.innerHTML = `<table class="g"><thead><tr><th class="i"></th>${cfg.cols.map(c => `<th data-k="${c.k}" class="${G.sk === c.k ? 's' + (G.sd < 0 ? ' d' : '') : ''} ${c.a || (c.n != null ? 'r' : '')}" style="${c.w ? 'min-width:' + c.w + 'px' : ''}">${esc(c.t)}</th>`).join('')}</tr></thead>
-      <tbody>${G.rows.map((r, i) => `<tr data-i="${i}" class="${i === G.sel ? 'sel' : ''} ${cfg.rc ? cfg.rc(r) : ''}"><td class="i">${i === G.sel ? '▶' : ''}</td>${cfg.cols.map(c => `<td class="${c.a || (c.n != null ? 'r' : '')}">${cell(c, r)}</td>`).join('')}</tr>`).join('')}</tbody>
-      ${tot ? `<tfoot><tr><td class="i"></td>${cfg.cols.map(c => `<td class="${c.a || (c.n != null ? 'r' : '')}">${c.tot === 'sum' ? nf(G.rows.reduce((s, r) => s + (+val(c, r) || 0), 0), c.n ?? 2) : c.tot === 'count' ? G.rows.length + ' reg.' : typeof c.tot === 'function' ? c.tot(G.rows) : ''}</td>`).join('')}</tr></tfoot>` : ''}</table>
+    const tot = cfg.cols.some(c => c.tot), todos = G.rows.length && G.marks.size === G.rows.length;
+    host.innerHTML = `<table class="g"><thead><tr><th class="i"></th>${M ? `<th class="c mk"><input type="checkbox" data-mall aria-label="Marcar todos" title="Marcar ou desmarcar todos" ${todos ? 'checked' : ''}></th>` : ''}${cfg.cols.map(c => `<th data-k="${c.k}" class="${G.sk === c.k ? 's' + (G.sd < 0 ? ' d' : '') : ''} ${cls(c)}" style="${c.w ? 'min-width:' + c.w + 'px' : ''}">${esc(c.t)}</th>`).join('')}</tr></thead>
+      <tbody>${G.rows.map((r, i) => `<tr data-i="${i}" class="${i === G.sel ? 'sel' : ''} ${G.marks.has(r) ? 'mk' : ''} ${cfg.rc ? cfg.rc(r) : ''}"><td class="i">${i === G.sel ? '▶' : ''}</td>${M ? `<td class="c mk"><input type="checkbox" data-m="${i}" aria-label="Marcar" ${G.marks.has(r) ? 'checked' : ''}></td>` : ''}${cfg.cols.map(c => `<td class="${cls(c)}">${cell(c, r)}</td>`).join('')}</tr>`).join('')}</tbody>
+      ${tot ? `<tfoot><tr><td class="i"></td>${M ? '<td></td>' : ''}${cfg.cols.map(c => `<td class="${cls(c)}">${c.tot === 'sum' ? nf(G.rows.reduce((s, r) => s + (+val(c, r) || 0), 0), c.n ?? 2) : c.tot === 'count' ? G.rows.length + ' reg.' : typeof c.tot === 'function' ? c.tot(G.rows) : ''}</td>`).join('')}</tr></tfoot>` : ''}</table>
       ${G.rows.length ? '' : `<div class="empty">${esc(cfg.empty || 'Nenhum registro. Ajuste os filtros e clique em Busca.')}</div>`}`;
   };
-  G.set = rows => { G.rows = rows; G.sel = rows.length ? Math.min(Math.max(G.sel, 0), rows.length - 1) : -1; G.render(); cfg.onSel && cfg.onSel(G.cur()); };
+  G.marcados = () => G.rows.filter(r => G.marks.has(r));
+  G.alvo = () => { const m = G.marcados(); return m.length ? m : G.cur() ? [G.cur()] : []; };
+  const avisaM = () => cfg.onMark && cfg.onMark(G.marcados());
+  G.set = rows => { G.rows = rows; G.marks = new Set(rows.filter(r => G.marks.has(r))); G.sel = rows.length ? Math.min(Math.max(G.sel, 0), rows.length - 1) : -1; G.render(); cfg.onSel && cfg.onSel(G.cur()); avisaM(); };
   G.cur = () => G.rows[G.sel];
   G.go = i => { if (!G.rows.length) return; G.sel = Math.max(0, Math.min(G.rows.length - 1, i)); $$('tbody tr', host).forEach(tr => { const on = +tr.dataset.i === G.sel; tr.classList.toggle('sel', on); tr.firstChild.textContent = on ? '▶' : ''; }); const tr = $(`tbody tr[data-i="${G.sel}"]`, host); tr && tr.scrollIntoView({ block: 'nearest' }); cfg.onSel && cfg.onSel(G.cur()); };
-  host.addEventListener('click', e => { const th = e.target.closest('th[data-k]'); if (th) { G.sd = G.sk === th.dataset.k ? -G.sd : 1; G.sk = th.dataset.k; const c = G.cur(); G.render(); if (c) G.go(G.rows.indexOf(c)); return; } const tr = e.target.closest('tbody tr'); if (tr) G.go(+tr.dataset.i); });
-  host.addEventListener('dblclick', e => { const tr = e.target.closest('tbody tr'); if (tr && cfg.onOpen) cfg.onOpen(G.rows[+tr.dataset.i]); });
+  const marca = (r, on) => on ? G.marks.add(r) : G.marks.delete(r);
+  host.addEventListener('click', e => {
+    const ma = e.target.closest('input[data-mall]'); if (ma) { G.marks = new Set(ma.checked ? G.rows : []); G.render(); avisaM(); return; }
+    const cb = e.target.closest('input[data-m]');
+    if (cb) { const i = +cb.dataset.m, on = cb.checked;
+      if (e.shiftKey && G.lastM >= 0) { for (let k = Math.min(i, G.lastM); k <= Math.max(i, G.lastM); k++) marca(G.rows[k], on); } else marca(G.rows[i], on);
+      G.lastM = i; G.sel = i; const top = host.scrollTop; G.render(); host.scrollTop = top; cfg.onSel && cfg.onSel(G.cur()); avisaM(); return; }
+    const th = e.target.closest('th[data-k]'); if (th) { G.sd = G.sk === th.dataset.k ? -G.sd : 1; G.sk = th.dataset.k; const c = G.cur(); G.render(); if (c) G.go(G.rows.indexOf(c)); return; }
+    const tr = e.target.closest('tbody tr'); if (tr) G.go(+tr.dataset.i); });
+  host.addEventListener('dblclick', e => { if (e.target.closest('input')) return; const tr = e.target.closest('tbody tr'); if (tr && cfg.onOpen) cfg.onOpen(G.rows[+tr.dataset.i]); });
   host.addEventListener('keydown', e => {
     const pg = Math.max(1, Math.floor(host.clientHeight / 22) - 2);
     const k = { ArrowDown: 1, ArrowUp: -1, PageDown: pg, PageUp: -pg }[e.key];
     if (k) { e.preventDefault(); G.go(G.sel + k); } else if (e.key === 'Home') { e.preventDefault(); G.go(0); } else if (e.key === 'End') { e.preventDefault(); G.go(G.rows.length - 1); }
+    else if (e.key === ' ' && M && G.cur()) { e.preventDefault(); const r = G.cur(), top = host.scrollTop; marca(r, !G.marks.has(r)); G.render(); host.scrollTop = top; avisaM(); }
     else if (e.key === 'Enter' && cfg.onOpen && G.cur()) { e.preventDefault(); cfg.onOpen(G.cur()); }
   });
   G.render(); return G;
+}
+// exporta a lista (ou só as linhas marcadas) para abrir no Excel
+function exportarCSV(G, nome) {
+  const rows = G.marcados().length ? G.marcados() : G.rows; if (!rows.length) return toast('Nada para exportar.', 1);
+  const cols = G.cfg.cols, txt = v => String(v == null ? '' : v).replace(/<[^>]*>/g, '').replace(/"/g, '""');
+  const cel = (c, r) => { const v = G.val(c, r); if (v === '' || v == null) return ''; if (c.n != null && !isNaN(+v)) return (+v).toFixed(c.n).replace('.', ','); if (c.d) return dbr(v); return '"' + txt(v) + '"'; };
+  const csv = '﻿' + [cols.map(c => '"' + txt(c.t) + '"').join(';'), ...rows.map(r => cols.map(c => cel(c, r)).join(';'))].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = (nome || 'lista') + '_' + hoje() + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+  toast(rows.length + ' linha(s) exportada(s) para planilha.');
+}
+// rotinas em lote
+function baixaLote(parent, tits, R) {
+  const ab = tits.filter(t => t.status === 'Aberto'); if (!ab.length) return avisa(parent, 'Nenhum título em aberto entre os selecionados.');
+  const tot = r2(ab.reduce((s, t) => s + t.valor, 0)), ign = tits.length - ab.length;
+  WM.open({ title: (R ? 'Recebimento' : 'Pagamento') + ' em lote', code: 'FIN_LOTE', modal: true, parent, w: 600, h: 250, build(w) {
+    w.body.innerHTML = `<p class="note"><b>${ab.length} título(s) em aberto · ${brl(tot)}</b>${ign ? ` · ${ign} já baixado(s) ou cancelado(s) serão ignorados` : ''}</p>
+      <div class="row">${fld(w, 'dt', 'Data da baixa', 'type="date"', 150)}${sel(w, 'ct', 'Conta', DB.contas.map(c => [c.id, c.nome]), 200)}<div class="f">${ck(w, 'venc', 'Usar o vencimento de cada título como data', false)}</div></div>
+      <div class="acts"><span class="sp"></span><button class="b" data-f="c">Cancelar</button><button class="b p" data-f="ok">${R ? 'Confirmar recebimento' : 'Confirmar pagamento'}</button></div>`;
+    w.$('dt').value = hoje(); w.$('ct').value = R ? PAR().contaRec : PAR().contaPag;
+    w.$('venc').onchange = () => w.$('dt').disabled = w.$('venc').checked;
+    w.$('ok').onclick = () => { for (const t of ab) baixarTitulo(t, w.$('venc').checked ? (t.venc > hoje() ? hoje() : t.venc) : w.$('dt').value || hoje(), w.$('ct').value); w.close(true); toast(ab.length + ' título(s) baixado(s) · ' + brl(tot)); WM.refreshAll(); };
+    w.$('c').onclick = () => w.close(true);
+  } });
+}
+async function estornoLote(parent, tits) {
+  const l = tits.filter(t => t.status === 'Pago' && !t.pagoApp), app = tits.filter(t => t.pagoApp).length;
+  if (!l.length) return avisa(parent, app ? 'Os títulos selecionados foram baixados no app da Vanessa (ou contam como recebidos na entrega); altere lá ou em Parâmetros › Financeiro.' : 'Nenhum título baixado entre os selecionados.');
+  if (await confirma(parent, `Estornar a baixa de ${l.length} título(s), total ${brl(l.reduce((s, t) => s + t.valor, 0))}?` + (app ? ` ${app} registrado(s) pelo app serão ignorados.` : ''), 'Estorna')) { l.forEach(estornarTitulo); toast(l.length + ' baixa(s) estornada(s).'); WM.refreshAll(); }
+}
+function prodLote(parent, ps) {
+  WM.open({ title: 'Alterar produtos em lote', code: 'CAD_PROD_L', modal: true, parent, w: 620, h: 250, build(w) {
+    w.body.innerHTML = `<p class="note">${ps.length} produto(s) selecionado(s). Deixe em branco o que não quiser alterar.</p>
+      <div class="row">${fld(w, 'ncm', 'NCM', 'placeholder="0000.00.00"', 140)}${fld(w, 'emin', 'Estoque mínimo', 'class="in num"', 130)}${sel(w, 'tipo', 'Tipo (só insumos)', [['', 'Não alterar'], ['MP', 'Matéria-prima'], ['EM', 'Embalagem']], 170)}</div>
+      <div class="acts"><span class="sp"></span><button class="b" data-f="c">Cancelar</button><button class="b p" data-f="ok">Aplicar</button></div>`;
+    w.$('ok').onclick = () => { const n = w.$('ncm').value.trim(), e = w.$('emin').value.trim(), t = w.$('tipo').value;
+      if (!n && !e && !t) return toast('Informe ao menos um campo.', 1);
+      for (const p of ps) { if (n) p.ncm = n; if (e !== '') p.emin = pnum(e); if (t && ['MP', 'EM'].includes(p.tipo)) p.tipo = t; }
+      w.close(true); toast(ps.length + ' produto(s) alterado(s).'); WM.refreshAll(); };
+    w.$('c').onclick = () => w.close(true);
+  } });
 }
 const tag = (t, c) => `<span class="tag ${c}">${esc(t)}</span>`;
 const tagSit = s => tag(s, { Pago: 't-ok', Entregue: 't-ok', Efetivada: 't-ok', Encerrada: 't-ok', Aberto: 't-ab', Confirmado: 't-ab', Liberada: 't-ab', Vencido: 't-vc', Cancelado: 't-cn', 'Orçamento': 't-am', Digitada: 't-am', Planejada: 't-am' }[s] || 't-cn');
@@ -667,15 +726,15 @@ function browse(o) {
     w.body.innerHTML = `<div class="tbar" data-f="acts"></div><fieldset><legend>Filtros</legend><div class="row" style="align-items:stretch"><div class="row" style="flex:1" data-f="flt">${o.filtros(w)}</div>
       <div class="bs"><button class="b p" data-f="busca">Buscar</button><button class="b" data-f="limpa">Limpar</button></div></div></fieldset>
       ${o.topo ? o.topo(w) : ''}<div data-f="g"></div>`;
-    const G = w.G = grid(w.$('g'), { cols: o.cols, sort: o.sort, desc: o.desc, rc: o.rc, onOpen: r => o.abrir && o.abrir(r, w), onSel: r => o.onSel && o.onSel(r, w), empty: o.vazio });
+    const G = w.G = grid(w.$('g'), { multi: o.multi !== false, onMark: rows => { const e = w.$('mk'); if (e) e.textContent = rows.length ? rows.length + ' selecionado(s)' + (o.somaMarc ? ' · ' + o.somaMarc(rows) : '') : ''; }, cols: o.cols, sort: o.sort, desc: o.desc, rc: o.rc, onOpen: r => o.abrir && o.abrir(r, w), onSel: r => o.onSel && o.onSel(r, w), empty: o.vazio });
     w.busca = () => { G.set(o.dados(w)); o.depois && o.depois(w); };
     w.onRefresh = w.busca;
     o.bind && o.bind(w);
     w.$('busca').onclick = w.busca;
     w.$('limpa').onclick = () => { $$('input,select', w.$('flt')).forEach(i => { if (i.type === 'checkbox') i.checked = i.defaultChecked; else if (i.tagName === 'SELECT') i.selectedIndex = 0; else i.value = i.defaultValue; }); $$('[data-lk]', w.$('flt')).forEach(b => b.dataset.id = ''); w.busca(); };
     w.$('flt').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.target.closest('.lk')) { e.preventDefault(); w.busca(); } });
-    w.$('acts').innerHTML = (o.acoes || []).map(([t], k) => t === '|' ? '<span class="sp"></span>' : `<button class="b" data-a="${k}">${esc(t)}</button>`).join('');
-    $$('[data-a]', w.$('acts')).forEach(b => b.onclick = () => o.acoes[+b.dataset.a][1](w, G.cur()));
+    w.$('acts').innerHTML = (o.acoes || []).map(([t], k) => t === '|' ? '<span class="sp"></span>' : `<button class="b" data-a="${k}">${esc(t)}</button>`).join('') + '<span data-f="mk" style="color:var(--pink);font-weight:600;padding:0 8px"></span><button class="b" data-x="csv" title="Baixa a lista, ou só as linhas marcadas, para abrir no Excel">Exportar planilha</button>';
+    $$('[data-a]', w.$('acts')).forEach(b => b.onclick = () => o.acoes[+b.dataset.a][1](w, G.cur())); $('[data-x="csv"]', w.$('acts')).onclick = () => exportarCSV(G, o.code);
     w.busca();
   } });
 }
@@ -693,7 +752,7 @@ function telaProdutos() {
       { k: 'est', t: 'Estoque', v: p => saldo(p.id), n: 3 }, { k: 'cm', t: 'Custo médio', n: 4 }, { k: 'cf', t: 'Custo receita', v: p => p.ficha.length ? custoFicha(p.id) : '', n: 4 }, { k: 'preco', t: 'Preço venda', n: 2 },
       { k: 'mg', t: 'Margem %', v: p => p.preco ? (p.preco - custoFicha(p.id)) / p.preco * 100 : '', n: 1 }],
     abrir: r => formProduto(r.id),
-    acoes: [['Novo', () => formProduto()], ['Alterar', (w, r) => precisa(w, r) && formProduto(r.id)], ['Receita', (w, r) => precisa(w, r) && formProduto(r.id, 1)], ['Kardex', (w, r) => precisa(w, r) && telaKardex(r.id)], ['|'], ['Ficha técnica (impressão)', (w, r) => precisa(w, r) && relReceita(r)], ['Estoque valorizado', () => relEstoque()]],
+    acoes: [['Novo', () => formProduto()], ['Alterar', (w, r) => precisa(w, r) && formProduto(r.id)], ['Receita', (w, r) => precisa(w, r) && formProduto(r.id, 1)], ['Alterar selecionados', w => { const l = w.G.alvo(); l.length ? prodLote(w, l) : toast('Marque os produtos na grade.', 1); }], ['Kardex', (w, r) => precisa(w, r) && telaKardex(r.id)], ['|'], ['Ficha técnica (impressão)', (w, r) => precisa(w, r) && relReceita(r)], ['Estoque valorizado', () => relEstoque()]],
   });
 }
 function formProduto(id, tabIni) {
@@ -806,7 +865,7 @@ function formPessoa(tipo, id) {
 
 /* ============ PED_VEN — pedidos de venda ============ */
 function telaPedidos(filtroSit) {
-  browse({ code: 'PED_VEN', title: 'Pedidos de Venda', w: 1020, h: 560,
+  browse({ code: 'PED_VEN', title: 'Pedidos de Venda', w: 1020, h: 560, somaMarc: rs => brl(rs.reduce((s, p) => s + totPed(p), 0)) + ' · ' + nf(rs.reduce((s, p) => s + p.itens.reduce((a, i) => a + i.qtd, 0), 0), 0) + ' un',
     filtros: w => fld(w, 'de', 'Entrega de', 'type="date" value="' + addD(hoje(), -30) + '"', 140) + fld(w, 'ate', 'até', 'type="date" value="' + addD(hoje(), 30) + '"', 140) + sel(w, 'sit', 'Situação', [['', 'Todas'], 'Orçamento', 'Confirmado', 'Entregue', 'Cancelado'], 140) + lkHtml(w, 'cli', 'Cliente (F2)', 320),
     bind: w => { w.LKc = lkBind(w, 'cli', 'cliente'); if (filtroSit) w.$('sit').value = filtroSit; },
     reuse: w => { if (filtroSit) w.$('sit').value = filtroSit; },
@@ -815,7 +874,7 @@ function telaPedidos(filtroSit) {
     cols: [{ k: 'num', t: 'Pedido', w: 70 }, { k: 'emissao', t: 'Emissão', d: 1 }, { k: 'entrega', t: 'Entrega', d: 1 }, { k: 'cli', t: 'Cliente', w: 230, v: p => pess(p.cliente).nome }, { k: 'un', t: 'Unidades', v: p => p.itens.reduce((s, i) => s + i.qtd, 0), n: 0, tot: 'sum' },
       { k: 'tt', t: 'Total', v: totPed, n: 2, tot: 'sum' }, { k: 'cond', t: 'Condição', v: p => COND[p.cond] }, { k: 'status', t: 'Situação', a: 'c', f: tagSit, tot: 'count' }, { k: 'obs', t: 'Observação', w: 140 }],
     abrir: r => formPedido(r.id),
-    acoes: [['Novo', () => formPedido()], ['Alterar / ver', (w, r) => precisa(w, r) && formPedido(r.id)],
+    acoes: [['Novo', () => formPedido()], ['Alterar / ver', (w, r) => precisa(w, r) && formPedido(r.id)], ['Receber selecionados', w => { const ids = new Set(w.G.alvo().map(p => p.id)); if (!ids.size) return toast('Marque os pedidos na grade.', 1); baixaLote(w, DB.titulos.filter(t => t.tipo === 'R' && t.origem === 'PV' && ids.has(t.origemId)), true); }],
       ['Confirma', async (w, r) => { if (!precisa(w, r) || ro(w, r)) return; if (r.status !== 'Orçamento') return avisa(w, 'Só orçamentos podem ser confirmados.'); if (await confirma(w, `Confirmar o pedido ${r.num}? Serão gerados os títulos a receber (${COND[r.cond]}).`)) { confirmarPedido(r, hoje()); toast('Pedido ' + r.num + ' confirmado.'); WM.refreshAll(); } }],
       ['Entrega', (w, r) => precisa(w, r) && !ro(w, r) && entregar(w, r)],
       ['Cancela', async (w, r) => { if (!precisa(w, r) || ro(w, r)) return; if (!['Orçamento', 'Confirmado'].includes(r.status)) return avisa(w, 'Pedido entregue ou já cancelado não pode ser cancelado.'); if (DB.titulos.some(t => t.origemId === r.id && t.origem === 'PV' && t.status === 'Pago')) return avisa(w, 'O pedido tem título já recebido. Estorne o recebimento antes.'); if (await confirma(w, 'Cancelar o pedido ' + r.num + '? Os títulos em aberto serão cancelados.', 'Cancelar pedido')) { cancelarPedido(r); WM.refreshAll(); } }],
@@ -1078,7 +1137,7 @@ function apontar(parent, op) {
 /* ============ FIN_REC / FIN_PAG — títulos ============ */
 function telaTitulos(tipo, sitIni) {
   const R = tipo === 'R';
-  browse({ code: R ? 'FIN_REC' : 'FIN_PAG', title: R ? 'Contas a Receber' : 'Contas a Pagar', w: 1060, h: 560,
+  browse({ code: R ? 'FIN_REC' : 'FIN_PAG', title: R ? 'Contas a Receber' : 'Contas a Pagar', w: 1060, h: 560, somaMarc: rs => brl(rs.reduce((s, t) => s + t.valor, 0)),
     filtros: w => fld(w, 'de', 'Vencimento de', 'type="date" value="' + addD(hoje(), -30) + '"', 140) + fld(w, 'ate', 'até', 'type="date" value="' + addD(hoje(), 30) + '"', 140) + sel(w, 'sit', 'Situação', [['', 'Todas'], 'Aberto', 'Vencido', 'Pago', 'Cancelado'], 120) + lkHtml(w, 'pe', R ? 'Cliente (F2)' : 'Fornecedor (F2)', 300) + (R ? '' : sel(w, 'cat', 'Categoria', [['', 'Todas'], ...CAT_P], 190)),
     bind: w => { w.LK = lkBind(w, 'pe', R ? 'cliente' : 'fornecedor'); if (sitIni) { w.$('sit').value = sitIni; if (sitIni === 'Vencido') w.$('de').value = ''; } },
     reuse: w => { if (sitIni) { w.$('sit').value = sitIni; if (sitIni === 'Vencido') w.$('de').value = ''; } },
@@ -1089,7 +1148,7 @@ function telaTitulos(tipo, sitIni) {
       { k: 'at', t: 'Atraso', v: t => vencido(t) ? Math.round((pd(hoje()) - pd(t.venc)) / 864e5) : '', n: 0 }, { k: 'cat', t: 'Categoria', w: 130 }, { k: 'sit', t: 'Situação', v: sitTit, f: tagSit, a: 'c', tot: 'count' }],
     rc: t => '',
     abrir: (t, w) => formBaixa(w, t),
-    acoes: [['Novo título', w => formTitulo(w, tipo)], [R ? 'Recebe' : 'Paga', (w, t) => precisa(w, t) && (t.status === 'Aberto' ? formBaixa(w, t) : avisa(w, 'Título não está em aberto.'))],
+    acoes: [['Novo título', w => formTitulo(w, tipo)], [R ? 'Recebe' : 'Paga', (w, t) => precisa(w, t) && (t.status === 'Aberto' ? formBaixa(w, t) : avisa(w, 'Título não está em aberto.'))], [R ? 'Receber selecionados' : 'Pagar selecionados', w => baixaLote(w, w.G.alvo(), R)], ['Estornar selecionados', w => estornoLote(w, w.G.alvo())],
       ['Estorna baixa', async (w, t) => { if (!precisa(w, t)) return; if (t.pagoApp) return avisa(w, 'Este pagamento ou recebimento foi registrado no app da Vanessa; altere lá.'); if (t.status !== 'Pago') return avisa(w, 'Título não está baixado.'); if (await confirma(w, 'Estornar a baixa do título ' + t.doc + '?', 'Estorna')) { estornarTitulo(t); WM.refreshAll(); } }],
       ['Origem', (w, t) => { if (!precisa(w, t)) return; t.origem === 'PV' ? formPedido(t.origemId) : t.origem === 'NF' ? formCompra(t.origemId) : avisa(w, 'Título lançado manualmente.'); }], ['|'],
       ['Relatório', () => relTitulos(tipo)], ['Fluxo de caixa', () => telaFluxo()]],
@@ -1274,44 +1333,91 @@ function telaDRE() {
 }
 
 /* ============ EST_PAI — estatísticas com período ============ */
-function telaPainel() {
-  WM.open({ key: 'EST_PAI', code: 'EST_PAI', title: 'Estatísticas', w: 1100, h: 680, build(w) {
-    w.body.innerHTML = `<div class="row">${perHtml(w)}<span class="sp" style="flex:1"></span><span data-f="cmpTxt" style="color:var(--mut);padding-bottom:5px"></span></div><div class="kpis" data-f="k"></div>
-      <div class="charts"><div class="ch"><h4 data-f="t1"></h4><div class="fig" data-f="c1"></div></div><div class="ch"><h4 data-f="t2"></h4><div data-f="c2"></div></div>
-      <div class="ch"><h4 data-f="t3"></h4><div data-f="c3"></div></div><div class="ch"><h4 data-f="t4"></h4><div data-f="c4"></div></div></div>`;
-    const get = perBind(w, 'mes', () => run());
-    const run = () => {
-      const P = get(), A = anterior(P), T = dreCol(P.de, P.ate), C = dreCol(A.de, A.ate), inP = d => d && d >= P.de && d <= P.ate;
-      const vr = (a, b, inv) => { if (!b) return '<em>sem base no período anterior</em>'; const v = (a / b - 1) * 100, ok = inv ? v <= 0 : v >= 0; return `<em class="${ok ? 'up' : 'dn'}">${v >= 0 ? '▲' : '▼'} ${nf(Math.abs(v), 1)}% vs anterior</em>`; };
-      const pp = (a, b) => `<em class="${a >= b ? 'up' : 'dn'}">${a >= b ? '▲' : '▼'} ${nf(Math.abs(a - b), 1)} p.p. vs anterior</em>`;
-      const rcb = DB.titulos.filter(t => t.tipo === 'R' && t.status === 'Pago' && inP(t.dtPag)).reduce((s, t) => s + t.pago, 0), pgo = DB.titulos.filter(t => t.tipo === 'P' && t.status === 'Pago' && inP(t.dtPag)).reduce((s, t) => s + t.pago, 0);
-      const mbT = T.rec ? T.mb / T.rec * 100 : 0, mbC = C.rec ? C.mb / C.rec * 100 : 0;
-      const K = [['Faturamento', brl(T.rec), vr(T.rec, C.rec), () => relVendas('cli', P.de, P.ate)], ['Pedidos entregues', String(T.n), `<em>ticket médio ${brl(T.n ? T.rec / T.n : 0)}</em>`, () => telaPedidos('Entregue')],
-        ['Margem bruta', nf(mbT, 1) + '%', pp(mbT, mbC), () => telaDRE()], ['Resultado operacional', brl(T.res), vr(T.res, C.res), () => telaDRE()],
-        ['Recebido no período', brl(rcb), '<em>baixas de contas a receber</em>', () => telaTitulos('R', 'Pago')], ['Pago no período', brl(pgo), '<em>baixas de contas a pagar</em>', () => telaTitulos('P', 'Pago')]];
-      w.$('k').innerHTML = K.map(([a, b, c], i) => `<button class="kpi" data-i="${i}"><small>${esc(a)}</small><b>${esc(b)}</b>${c}</button>`).join('');
-      $$('[data-i]', w.$('k')).forEach(b => b.onclick = () => K[+b.dataset.i][3]());
-      w.$('cmpTxt').textContent = 'Comparação com ' + fmtPer(A);
-      // 1. faturamento por mês ou por semana
-      const n = diasEntre(P.de, P.ate); let barrasD;
-      if (n > 62) { const D = dre(P.de, P.ate); barrasD = D.ks.map((k, i) => ({ l: ymLabel(k), v: D.cols[i].rec })); w.$('t1').textContent = 'Faturamento por mês'; }
-      else { const ws = new Map(); for (let d = P.de; d <= P.ate; d = addD(d, 1)) { const x = pd(d), s0 = addD(d, -((x.getDay() + 6) % 7)), s = s0 < P.de ? P.de : s0; if (!ws.has(s)) ws.set(s, 0); } for (const p of DB.pedidos) if (p.status === 'Entregue' && inP(p.dtEntrega)) { const x = pd(p.dtEntrega), s0 = addD(p.dtEntrega, -((x.getDay() + 6) % 7)), s = s0 < P.de ? P.de : s0; ws.set(s, (ws.get(s) || 0) + totPed(p)); } barrasD = [...ws].map(([k, v]) => ({ l: dbr(k).slice(0, 5), v })); w.$('t1').textContent = 'Faturamento por semana (início na segunda)'; }
-      const best = barrasD.reduce((a, b) => b.v > a.v ? b : a, { v: -1 }); if (best.v > 0) w.$('t1').textContent += ' · maior ' + best.l + ' com ' + brl(best.v);
-      chart(w.$('c1'), (s, W, H) => barras(s, W, H, barrasD, 'var(--caramel)', 'var(--pink)'));
-      // 2. margem realizada por produto
-      const rp = new Map(), cp = new Map(), qp = new Map();
-      for (const p of DB.pedidos) if (p.status === 'Entregue' && inP(p.dtEntrega)) for (const i of p.itens) { rp.set(i.prod, (rp.get(i.prod) || 0) + i.qtd * i.preco); qp.set(i.prod, (qp.get(i.prod) || 0) + i.qtd); }
-      for (const m of DB.movs) if (m.origem === 'Venda' && inP(m.data)) cp.set(m.prod, (cp.get(m.prod) || 0) + m.qtd * m.custo);
-      const mg = [...rp].map(([id, r]) => ({ l: prod(id).nome, v: r ? (r - (cp.get(id) || 0)) / r * 100 : 0 })).sort((a, b) => b.v - a.v);
-      w.$('t2').textContent = 'Margem realizada por produto' + (mg.length ? ' · melhor: ' + mg[0].l.toLowerCase() : '');
-      w.$('c2').innerHTML = mg.length ? hbars(mg, v => nf(v, 1) + '%', 1) : '<div class="empty">Sem vendas no período.</div>';
-      const tq = [...qp].sort((a, b) => b[1] - a[1]).map(([id, v]) => ({ l: prod(id).nome, v }));
-      w.$('t3').textContent = 'Mais vendidos · unidades'; w.$('c3').innerHTML = tq.length ? hbars(tq, v => nf(v, 0) + ' un', 1) : '<div class="empty">Sem vendas no período.</div>';
-      const dp = Object.entries(T.desp).map(([l, v]) => ({ l, v })); if (T.cmv) dp.push({ l: 'Custo dos produtos vendidos', v: T.cmv }); dp.sort((a, b) => b.v - a.v);
-      w.$('t4').textContent = 'Para onde foi o dinheiro · custos e despesas ' + brl(dp.reduce((s, x) => s + x.v, 0)); w.$('c4').innerHTML = dp.length ? hbars(dp, v => brl(v), 1) : '<div class="empty">Sem custos no período.</div>';
-      w.setTitle('Estatísticas · ' + fmtPer(P));
+const DIM = [['Vendas', [['prod', 'Produto'], ['grupo', 'Categoria do produto'], ['cli', 'Cliente'], ['mes', 'Mês'], ['sem', 'Dia da semana da entrega'], ['faixa', 'Tamanho do pedido'], ['entr', 'Entrega ou retirada']]],
+  ['Compras e custos', [['ins', 'Insumo comprado'], ['cons', 'Insumo consumido (pela receita)'], ['desp', 'Despesa por categoria'], ['forn', 'Fornecedor / despesa por favorecido']]]];
+const DIMN = Object.fromEntries(DIM.flatMap(g => g[1]));
+const VENDA = new Set(DIM[0][1].map(d => d[0]));
+function telaPainel(dimIni) {
+  WM.open({ key: 'EST_PAI', code: 'EST_PAI', title: 'Estatísticas', w: 1200, h: 700, reuse: w => { if (dimIni) { w.$('dim').value = dimIni; w.run(); } }, build(w) {
+    const gruposPA = [...new Set(DB.produtos.filter(p => p.tipo === 'PA').map(p => p.grupo).filter(Boolean))].sort();
+    w.body.innerHTML = `<fieldset><legend>Filtros</legend><div class="row" style="align-items:stretch"><div class="row" style="flex:1">${perHtml(w)}
+        <div class="f"><label for="${w.id}dim">Analisar por</label><select class="in" id="${w.id}dim" data-f="dim" style="width:250px">${DIM.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+        ${sel(w, 'med', 'Comparar por', [['v', 'Valor (R$)'], ['q', 'Quantidade'], ['n', 'Nº de pedidos / lançamentos'], ['m', 'Margem (R$)']], 210)}${sel(w, 'top', 'Mostrar', [['20', 'Os 20 maiores'], ['50', 'Os 50 maiores'], ['0', 'Todos']], 140)}</div>
+        <div class="bs"><button class="b p" data-f="busca">Buscar</button><button class="b" data-f="limpa">Limpar</button></div></div>
+      <div class="row" style="margin-top:8px">${lkHtml(w, 'cli', 'Cliente (F2)', 300)}${lkHtml(w, 'pro', 'Produto (F2)', 300)}${sel(w, 'grp', 'Categoria', [['', 'Todas'], ...gruposPA], 170)}${lkHtml(w, 'ins', 'Insumo (F2)', 300)}<div class="f">${ck(w, 'fut', 'Incluir pedidos ainda a entregar', false)}</div></div></fieldset>
+      <div class="kpis" data-f="k"></div>
+      <div class="row" style="align-items:center"><b data-f="tit" style="font-size:14px;flex:1"></b><span data-f="obs" style="color:var(--mut)"></span><button class="b" data-f="csv">Exportar planilha</button></div>
+      <div data-f="g" style="min-height:260px"></div>`;
+    const get = perBind(w, 'mes', () => w.run());
+    const LKc = lkBind(w, 'cli', 'cliente', null, () => w.run()), LKp = lkBind(w, 'pro', 'produto', ['PA'], () => w.run()), LKi = lkBind(w, 'ins', 'produto', ['MP', 'EM'], () => w.run());
+    if (dimIni) w.$('dim').value = dimIni;
+    const barra = (v, r) => `<div style="display:flex;align-items:center;gap:8px;min-width:240px"><div class="pbar" style="flex:1;height:11px;background:var(--hov);border-radius:6px;overflow:hidden"><div style="width:${Math.max(.6, r.rel)}%;height:100%;background:${r.pos === 1 ? 'var(--pink)' : 'var(--caramel)'};border-radius:6px"></div></div><b style="font-weight:600;width:54px;text-align:right">${nf(v, 1)}%</b></div>`;
+    let G = null;
+    w.run = () => {
+      const P = get(), inP = d => d && d >= P.de && d <= P.ate, dim = w.$('dim').value, venda = VENDA.has(dim);
+      let med = w.$('med').value; if (!venda && med === 'm') { med = 'v'; w.$('med').value = 'v'; }
+      $$('option', w.$('med')).forEach(o => o.disabled = !venda && o.value === 'm');
+      const fc = LKc.get(), fp = LKp.get(), fg = w.$('grp').value, fi = LKi.get(), fut = w.$('fut').checked;
+      // indicadores do período
+      const A = anterior(P), T = dreCol(P.de, P.ate), C = dreCol(A.de, A.ate);
+      const vr = (a, b) => { if (!b) return '<em>sem base anterior</em>'; const v = (a / b - 1) * 100; return `<em class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '▲' : '▼'} ${nf(Math.abs(v), 1)}% vs anterior</em>`; };
+      const K = [['Faturamento', brl(T.rec), vr(T.rec, C.rec)], ['Pedidos entregues', String(T.n), vr(T.n, C.n)], ['Ticket médio', brl(T.n ? T.rec / T.n : 0), vr(T.n ? T.rec / T.n : 0, C.n ? C.rec / C.n : 0)],
+        ['Margem bruta', nf(T.rec ? T.mb / T.rec * 100 : 0, 1) + '%', `<em>${brl(T.mb)}</em>`], ['Resultado', brl(T.res), vr(T.res, C.res)]];
+      w.$('k').innerHTML = K.map(([a, b, c]) => `<div class="kpi"><small>${esc(a)}</small><b>${esc(b)}</b>${c}</div>`).join('');
+      // agrupamento
+      const ag = new Map(), add = (k, l, o) => { let x = ag.get(k); if (!x) ag.set(k, x = { k, l, q: 0, v: 0, c: 0, ns: new Set(), un: o.un || '', ord: o.ord, id: o.id }); x.q += o.q || 0; x.v += o.v || 0; x.c += o.c || 0; if (o.doc != null) x.ns.add(o.doc); };
+      const DS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'], FX = [[100, 'Até 100 un'], [200, '101 a 200 un'], [400, '201 a 400 un'], [800, '401 a 800 un'], [1e12, 'Acima de 800 un']];
+      if (venda) {
+        for (const p of DB.pedidos) {
+          if (!(p.status === 'Entregue' || (fut && p.status === 'Confirmado'))) continue;
+          const d = p.dtEntrega || p.entrega; if (!inP(d) || (fc && p.cliente !== fc)) continue;
+          const its = p.itens.filter(i => (!fp || i.prod === fp) && (!fg || prod(i.prod).grupo === fg)); if (!its.length) continue;
+          const un = its.reduce((s, i) => s + i.qtd, 0), vv = its.reduce((s, i) => s + i.qtd * i.preco, 0), cc = its.reduce((s, i) => s + i.qtd * custoFicha(i.prod), 0);
+          if (dim === 'prod' || dim === 'grupo') for (const i of its) { const Pr = prod(i.prod), k = dim === 'prod' ? i.prod : Pr.grupo || 'SEM CATEGORIA'; add(k, dim === 'prod' ? Pr.nome : k, { q: i.qtd, v: i.qtd * i.preco, c: i.qtd * custoFicha(i.prod), doc: p.id, un: 'un', id: dim === 'prod' ? i.prod : null }); }
+          else { let k, l, ord;
+            if (dim === 'cli') { k = p.cliente; l = pess(p.cliente).nome; }
+            else if (dim === 'mes') { k = ord = ym(d); l = ymLabel(k); }
+            else if (dim === 'sem') { const x = pd(d).getDay(); k = x; l = DS[x]; ord = String((x + 6) % 7); }
+            else if (dim === 'faixa') { const j = FX.findIndex(f => un <= f[0]); k = j; l = FX[j][1]; ord = String(j); }
+            else { k = p.frete > 0 ? 'E' : 'R'; l = p.frete > 0 ? 'Entrega' : 'Retirada'; }
+            add(k, l, { q: un, v: vv, c: cc, doc: p.id, un: 'un', ord, id: dim === 'cli' ? p.cliente : null }); } }
+      } else if (dim === 'ins') { for (const c of DB.compras) if (c.status === 'Efetivada' && inP(c.emissao)) for (const i of c.itens) if (!fi || i.prod === fi) { const Pr = prod(i.prod); add(i.prod, Pr.nome, { q: i.qtd, v: i.qtd * i.custo, doc: c.id, un: Pr.un, id: i.prod }); } }
+      else if (dim === 'cons') { for (const m of DB.movs) if (m.tipo === 'S' && /^Consumo/.test(m.origem) && inP(m.data) && (!fi || m.prod === fi)) { const Pr = prod(m.prod); add(m.prod, Pr.nome, { q: m.qtd, v: m.qtd * m.custo, doc: m.doc, un: Pr.un, id: m.prod }); } }
+      else { for (const t of DB.titulos) if (t.tipo === 'P' && t.status !== 'Cancelado' && inP(t.emissao)) { const k = dim === 'desp' ? t.cat : t.pessoa; add(k, dim === 'desp' ? t.cat : pess(t.pessoa).nome, { q: 1, v: t.valor, doc: t.id }); } }
+      const mv = x => med === 'q' ? x.q : med === 'n' ? x.n : med === 'm' ? x.m : x.v;
+      let L = [...ag.values()].map(x => ({ ...x, n: x.ns.size, m: x.v - x.c, mp: x.v ? (x.v - x.c) / x.v * 100 : 0, tk: x.ns.size ? x.v / x.ns.size : 0, pm: x.q ? x.v / x.q : 0 }));
+      const ordem = L.some(x => x.ord != null);
+      L.sort(ordem ? (a, b) => a.ord < b.ord ? -1 : 1 : (a, b) => mv(b) - mv(a));
+      const tot = L.reduce((s, x) => s + Math.max(0, mv(x)), 0), mx = Math.max(...L.map(mv), 0) || 1; let ac = 0;
+      L.forEach((x, i) => { x.pos = i + 1; x.pc = tot ? Math.max(0, mv(x)) / tot * 100 : 0; x.rel = Math.max(0, mv(x)) / mx * 100; ac += x.pc; x.ac = ordem ? '' : ac; x.abc = ordem ? '' : ac - x.pc < 80 ? 'A' : ac - x.pc < 95 ? 'B' : 'C'; });
+      const top = +w.$('top').value; let rest = null;
+      if (top && L.length > top) { const r = L.slice(top); rest = { pos: '', l: `Demais ${r.length} itens`, q: 0, v: 0, c: 0, n: 0, m: 0, un: '', pc: 0, ac: ordem ? '' : 100, abc: '', rel: 0, outros: 1 }; for (const x of r) { rest.q += x.q; rest.v += x.v; rest.c += x.c; rest.n += x.n; rest.m += x.m; rest.pc += x.pc; } rest.mp = rest.v ? rest.m / rest.v * 100 : 0; rest.tk = rest.n ? rest.v / rest.n : 0; rest.pm = rest.q ? rest.v / rest.q : 0; rest.rel = Math.max(0, mv(rest)) / mx * 100; L = L.slice(0, top).concat(rest); }
+      const nmMed = { v: 'valor', q: 'quantidade', n: dim === 'desp' || dim === 'forn' ? 'lançamentos' : 'pedidos', m: 'margem' }[med];
+      const pcol = { k: 'pc', t: '% de participação no ' + (med === 'v' ? 'valor' : nmMed), w: 260, n: 1, f: barra };
+      const base = [{ k: 'pos', t: '#', a: 'r', w: 30 }, { k: 'l', t: 'Descrição', w: 260, f: (v, r) => r.outros ? `<i style="color:var(--mut)">${esc(v)}</i>` : `<b style="font-weight:500">${esc(v)}</b>` }];
+      const cols = venda ? [...base, { k: 'q', t: 'Unidades', n: 0, tot: 'sum' }, { k: 'n', t: 'Pedidos', n: 0 }, { k: 'v', t: 'Vendido (sem frete)', n: 2, tot: 'sum' }, { k: 'm', t: 'Margem', n: 2, tot: 'sum' }, { k: 'mp', t: 'Margem %', n: 1 }, { k: 'tk', t: 'Ticket médio', n: 2 }, pcol, { k: 'ac', t: '% acumulado', n: 1 }, { k: 'abc', t: 'Curva ABC', a: 'c' }]
+        : dim === 'desp' || dim === 'forn' ? [...base, { k: 'q', t: 'Lançamentos', n: 0, tot: 'sum' }, { k: 'v', t: 'Valor', n: 2, tot: 'sum' }, pcol, { k: 'ac', t: '% acumulado', n: 1 }, { k: 'abc', t: 'Curva ABC', a: 'c' }]
+        : [...base, { k: 'q', t: 'Quantidade', n: 3 }, { k: 'un', t: 'UN', a: 'c' }, { k: 'v', t: 'Valor', n: 2, tot: 'sum' }, { k: 'pm', t: 'Custo médio', n: 4 }, pcol, { k: 'ac', t: '% acumulado', n: 1 }, { k: 'abc', t: 'Curva ABC', a: 'c' }];
+      G = w.G = grid(w.$('g'), { cols, empty: 'Nada encontrado no período com esses filtros.', onOpen: abrirLinha, rc: r => r.outros ? '' : '' });
+      G.set(L);
+      const filtros = [fc && 'cliente ' + pess(fc).nome, fp && 'produto ' + prod(fp).nome, fg && 'categoria ' + fg, fi && !venda && 'insumo ' + prod(fi).nome].filter(Boolean);
+      w.$('tit').textContent = `${DIMN[dim]} · ${fmtPer(P)} · ${ag.size} ${ag.size === 1 ? 'item' : 'itens'} · total ${med === 'v' || med === 'm' ? brl(L.reduce((s, x) => s + mv(x), 0)) : nf(L.reduce((s, x) => s + mv(x), 0), med === 'q' && !venda ? 3 : 0)}`;
+      w.$('obs').textContent = (filtros.length ? 'Filtrado por ' + filtros.join(', ') + ' · ' : '') + 'Duplo clique numa linha detalha';
+      w.setTitle('Estatísticas · ' + DIMN[dim]);
     };
-    w.onRefresh = run; run();
+    // duplo clique: aprofunda a análise
+    const abrirLinha = r => { if (!r || r.outros) return; const dim = w.$('dim').value;
+      if (dim === 'cli') { LKc.set(r.k); w.$('dim').value = 'prod'; w.run(); }
+      else if (dim === 'prod') { LKp.set(r.k); w.$('dim').value = 'cli'; w.run(); }
+      else if (dim === 'grupo') { w.$('grp').value = r.k; w.$('dim').value = 'prod'; w.run(); }
+      else if (dim === 'mes') { w.$('pp').value = 'per'; w.$('pde').value = r.k + '-01'; w.$('pate').value = isoD(new Date(+r.k.slice(0, 4), +r.k.slice(5, 7), 0)); w.$('dim').value = 'prod'; w.run(); }
+      else if (dim === 'ins' || dim === 'cons') telaKardex(r.k);
+      else if (dim === 'desp' || dim === 'forn') telaTitulos('P'); };
+    for (const k of ['dim', 'med', 'top', 'grp', 'fut']) w.$(k).onchange = () => w.run();
+    w.$('busca').onclick = () => w.run();
+    w.$('limpa').onclick = () => { LKc.set(null); LKp.set(null); LKi.set(null); w.$('grp').value = ''; w.$('fut').checked = false; w.$('med').value = 'v'; w.$('top').value = '20'; w.$('pp').value = 'mes'; w.$('pp').onchange(); };
+    w.$('csv').onclick = () => G && exportarCSV(G, 'estatistica_' + w.$('dim').value);
+    w.onRefresh = () => w.run(); w.run();
   } });
 }
 
