@@ -176,6 +176,16 @@ select.in{padding-right:4px}
 .tot{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
 .tot .f .in{width:130px}
 .per{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+.cab{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;background:linear-gradient(90deg,var(--pink2),var(--grp));flex-wrap:wrap}
+.cab .av{width:56px;height:56px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font:600 21px var(--font);flex:none}
+.cab .nm{font:600 20px/1.2 var(--font);letter-spacing:-.01em}
+.cab .bd{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}
+.cab .sub{color:var(--mut);font-size:12.5px}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px}
+.notas{display:flex;flex-direction:column;gap:4px;margin-top:8px;max-height:170px;overflow:auto}
+.notas>div{display:flex;gap:10px;align-items:flex-start;padding:5px 8px;border-radius:7px;background:var(--win)}
+.notas span{color:var(--faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+.notas p{margin:0;flex:1}
 .note{background:var(--pink2);border-radius:8px;padding:7px 10px;color:var(--ink);margin:0}
 /* tabela */
 .gw{flex:1;min-height:120px;overflow:auto;background:var(--win);border:1px solid var(--line);border-radius:8px;position:relative;outline:0}
@@ -826,39 +836,188 @@ function formProduto(id, tabIni) {
 }
 
 /* ============ CAD_CLI / CAD_FOR — pessoas ============ */
+/* ============ clientes: apoio ============ */
+const SEGM = ['Pessoa física', 'Buffet', 'Cerimonial / assessoria', 'Empresa', 'Revenda', 'Outro'];
+const ORIG = ['Indicação', 'Instagram', 'WhatsApp', 'Já era cliente', 'Evento / feira', 'Google', 'Outro'];
+// o app grava o endereço num texto só ("Rua, número - bairro"); aqui ele é separado de novo
+function partirEnd(end, ref) {
+  let s = String(end || '').trim(), r = String(ref || '').trim();
+  const m0 = /\s*\((?:ref\.?|refer[eê]ncia)\s*:?\s*([^)]*)\)\s*$/i.exec(s); if (m0) { if (!r) r = m0[1].trim(); s = s.slice(0, m0.index).trim(); }
+  const m = /^(.*?),\s*(\d+[a-z]?|s\/?n\.?)(?=[\s,\-]|$)\s*(.*)$/i.exec(s);
+  if (m) { const rest = m[3].replace(/^[,\s]+/, ''); let comp = '', bai = ''; const k = rest.lastIndexOf(' - ');
+    if (/^-\s/.test(rest)) bai = rest.replace(/^-\s+/, ''); else if (k >= 0) { comp = rest.slice(0, k).replace(/^[,\s-]+/, ''); bai = rest.slice(k + 3); } else comp = rest;
+    return { log: m[1].trim(), num: m[2], comp: comp.trim(), bai: bai.trim(), ref: r }; }
+  const m2 = /^(.*?)\s+-\s+(.+)$/.exec(s); if (m2) return { log: m2[1].trim(), num: '', comp: '', bai: m2[2].trim(), ref: r };
+  return { log: s, num: '', comp: '', bai: '', ref: r };
+}
+const endDe = p => partirEnd(p.end != null ? p.end : (APP ? p.cid : ''), p.ref);
+function cliStats() {
+  const S = new Map(), h = hoje(), a12 = addD(h, -365);
+  for (const p of DB.pedidos) { if (p.status === 'Cancelado') continue; let s = S.get(p.cliente); if (!s) S.set(p.cliente, s = { n: 0, tot: 0, tot12: 0, n12: 0, pri: '', ult: '', fut: 0, un: 0 });
+    if (p.status === 'Entregue') { const v = totPed(p); s.n++; s.tot += v; s.un += p.itens.reduce((a, i) => a + i.qtd, 0); if (p.entrega >= a12) { s.tot12 += v; s.n12++; } if (!s.pri || p.entrega < s.pri) s.pri = p.entrega; if (!s.ult || p.entrega > s.ult) s.ult = p.entrega; }
+    else s.fut++; }
+  const L = [...S.values()].filter(s => s.tot12 > 0).sort((a, b) => b.tot12 - a.tot12), T = L.reduce((x, s) => x + s.tot12, 0); let ac = 0;
+  for (const s of L) { s.abc = ac / T < .8 ? 'A' : ac / T < .95 ? 'B' : 'C'; ac += s.tot12; }
+  for (const s of S.values()) { s.dias = s.ult ? diasEntre(s.ult, h) - 1 : null; s.freq = s.n > 1 ? Math.round((diasEntre(s.pri, s.ult) - 1) / (s.n - 1)) : 0;
+    s.sit = !s.n ? 'Novo' : diasEntre(s.pri, h) <= 60 ? 'Novo' : s.dias > Math.max(90, s.freq * 2) ? 'Inativo' : s.n12 >= 3 ? 'Recorrente' : 'Ocasional'; }
+  return S;
+}
+const SEM = { n: 0, tot: 0, tot12: 0, n12: 0, pri: '', ult: '', fut: 0, un: 0, dias: null, freq: 0, sit: 'Sem compras', abc: '' };
+const anivDias = nasc => { if (!nasc || nasc.length < 10) return null; const h = pd(hoje()); let d = new Date(h.getFullYear(), +nasc.slice(5, 7) - 1, +nasc.slice(8, 10)); if (d < h) d = new Date(h.getFullYear() + 1, d.getMonth(), d.getDate()); return Math.round((d - h) / 864e5); };
+const tagCli = s => tag(s, { Recorrente: 't-ok', Ocasional: 't-ab', Novo: 't-am', Inativo: 't-vc', 'Sem compras': 't-cn' }[s] || 't-cn');
+const tagABC = c => c ? tag('Classe ' + c, c === 'A' ? 't-ok' : c === 'B' ? 't-ab' : 't-cn') : '';
+const zap = tel => { let n = String(tel || '').replace(/\D/g, ''); if (!n) return null; if (n.length <= 9) n = '22' + n; if (!n.startsWith('55')) n = '55' + n; return 'https://wa.me/' + n; };
+
+/* ============ CAD_CLI / CAD_FOR — pessoas ============ */
 function telaPessoas(tipo) {
   const C = tipo === 'C';
-  browse({ code: C ? 'CAD_CLI' : 'CAD_FOR', title: C ? 'Cadastro de Clientes' : 'Cadastro de Fornecedores', w: 860,
-    filtros: w => fld(w, 'q', 'Nome, código ou documento', 'style="width:260px"') + fld(w, 'cid', 'Cidade', '', 170) + `<div class="f">${ck(w, 'at', 'Somente ativos', true)}</div>`,
-    dados: w => DB.pessoas.filter(p => p.tipo === tipo && contem(p.cod + ' ' + p.nome + ' ' + p.doc, w.$('q').value) && contem(p.cid, w.$('cid').value) && (p.ativo || !w.$('at').checked)),
+  if (!C) return browse({ code: 'CAD_FOR', title: 'Cadastro de Fornecedores', w: 860,
+    filtros: w => fld(w, 'q', 'Nome, código ou documento', 'style="width:260px"') + `<div class="f">${ck(w, 'at', 'Somente ativos', true)}</div>`,
+    dados: w => DB.pessoas.filter(p => p.tipo === 'F' && contem(p.cod + ' ' + p.nome + ' ' + p.doc, w.$('q').value) && (p.ativo || !w.$('at').checked)),
     sort: 'nome',
-    cols: [{ k: 'cod', t: 'Código', w: 60 }, { k: 'nome', t: C ? 'Nome' : 'Razão social', w: 280 }, { k: 'doc', t: 'CPF/CNPJ', w: 140 }, { k: 'tel', t: 'Telefone' }, { k: 'cid', t: APP ? 'Endereço' : 'Cidade', w: APP ? 280 : 0 },
-      { k: 'mov', t: C ? 'Comprou (R$)' : 'Compras (R$)', n: 2, tot: 'sum', v: p => C ? DB.pedidos.filter(x => x.cliente === p.id && x.status === 'Entregue').reduce((s, x) => s + totPed(x), 0) : DB.titulos.filter(t => t.tipo === 'P' && t.pessoa === p.id && t.status !== 'Cancelado').reduce((s, t) => s + t.valor, 0) }],
-    abrir: r => formPessoa(tipo, r.id),
-    acoes: [['Novo', () => formPessoa(tipo)], ['Alterar', (w, r) => precisa(w, r) && formPessoa(tipo, r.id)], ...(C ? [['Novo pedido', (w, r) => formPedido(null, r && r.id)]] : [])],
+    cols: [{ k: 'cod', t: 'Código', w: 60 }, { k: 'nome', t: 'Razão social', w: 300 }, { k: 'doc', t: 'CPF/CNPJ', w: 140 }, { k: 'tel', t: 'Telefone' }, { k: 'mov', t: 'Lançado (R$)', n: 2, tot: 'sum', v: p => DB.titulos.filter(t => t.tipo === 'P' && t.pessoa === p.id && t.status !== 'Cancelado').reduce((s, t) => s + t.valor, 0) }],
+    abrir: r => formPessoa('F', r.id), acoes: [['Novo', () => formPessoa('F')], ['Alterar', (w, r) => precisa(w, r) && formPessoa('F', r.id)]] });
+  let ST = null;
+  const st = p => (ST && ST.get(p.id)) || SEM;
+  browse({ code: 'CAD_CLI', title: 'Cadastro de Clientes', w: 1200,
+    somaMarc: rs => brl(rs.reduce((s, p) => s + st(p).tot, 0)) + ' comprados',
+    filtros: w => fld(w, 'q', 'Nome, código, telefone ou etiqueta', 'style="width:250px"') + sel(w, 'seg', 'Segmento', [['', 'Todos'], ...SEGM], 170)
+      + sel(w, 'sit', 'Situação', [['', 'Todas'], 'Recorrente', 'Ocasional', 'Novo', 'Inativo', 'Sem compras'], 140) + sel(w, 'abc', 'Classe', [['', 'Todas'], ['A', 'A · 80% das vendas'], ['B', 'B'], ['C', 'C']], 150)
+      + `<div class="f">${ck(w, 'aniv', 'Aniversário nos próximos 30 dias', false)}${ck(w, 'at', 'Somente ativos', true)}</div>`,
+    dados: w => { ST = cliStats(); const q = w.$('q').value, seg = w.$('seg').value, si = w.$('sit').value, ab = w.$('abc').value, an = w.$('aniv').checked;
+      return DB.pessoas.filter(p => p.tipo === 'C' && contem(p.cod + ' ' + p.nome + ' ' + (p.apelido || '') + ' ' + p.tel + ' ' + (p.tags || '') + ' ' + p.doc, q) && (!seg || p.segmento === seg) && (!si || st(p).sit === si) && (!ab || st(p).abc === ab)
+        && (!an || (anivDias(p.nasc) ?? 99) <= 30) && (p.ativo || !w.$('at').checked)); },
+    sort: 'nome',
+    cols: [{ k: 'cod', t: 'Código', w: 60 }, { k: 'nome', t: 'Nome', w: 240, f: (v, p) => `<b style="font-weight:500">${esc(v)}</b>${p.apelido ? ` <span style="color:var(--faint)">· ${esc(p.apelido)}</span>` : ''}` }, { k: 'tel', t: 'Telefone' },
+      { k: 'bai', t: 'Bairro', w: 130, v: p => endDe(p).bai }, { k: 'segmento', t: 'Segmento', w: 110 }, { k: 'sit', t: 'Situação', a: 'c', v: p => st(p).sit, f: v => tagCli(v) }, { k: 'abc', t: 'Classe', a: 'c', v: p => st(p).abc },
+      { k: 'np', t: 'Pedidos', n: 0, v: p => st(p).n, tot: 'sum' }, { k: 'ult', t: 'Última compra', d: 1, v: p => st(p).ult }, { k: 'dias', t: 'Dias sem comprar', n: 0, v: p => st(p).dias ?? '' },
+      { k: 'tot', t: 'Total comprado', n: 2, v: p => st(p).tot, tot: 'sum' }, { k: 'tags', t: 'Etiquetas', w: 140 }],
+    abrir: r => formPessoa('C', r.id),
+    acoes: [['Novo', () => formPessoa('C')], ['Abrir ficha', (w, r) => precisa(w, r) && formPessoa('C', r.id)], ['WhatsApp', (w, r) => { if (!precisa(w, r)) return; const u = zap(r.tel); u ? window.open(u, '_blank') : toast('Cliente sem telefone.', 1); }],
+      ['Alterar selecionados', w => { const l = w.G.alvo(); l.length ? cliLote(w, l) : toast('Marque os clientes na grade.', 1); }], ['Estatísticas', (w, r) => r ? telaPainel('prod', r.id) : telaPainel('cli')]],
   });
 }
+function cliLote(parent, ps) {
+  WM.open({ title: 'Alterar clientes em lote', code: 'CAD_CLI_L', modal: true, parent, w: 640, h: 260, build(w) {
+    w.body.innerHTML = `<p class="note">${ps.length} cliente(s) selecionado(s). Deixe em branco o que não quiser alterar.</p>
+      <div class="row">${sel(w, 'seg', 'Segmento', [['', 'Não alterar'], ...SEGM], 180)}${sel(w, 'ori', 'Como conheceu', [['', 'Não alterar'], ...ORIG], 170)}${fld(w, 'tag', 'Acrescentar etiqueta', 'placeholder="ex.: casamento 2027"', 200)}</div>
+      <div class="acts"><span class="sp"></span><button class="b" data-f="c">Cancelar</button><button class="b p" data-f="ok">Aplicar</button></div>`;
+    w.$('ok').onclick = () => { const s = w.$('seg').value, o = w.$('ori').value, t = w.$('tag').value.trim(); if (!s && !o && !t) return toast('Informe ao menos um campo.', 1);
+      for (const p of ps) { if (s) p.segmento = s; if (o) p.origem = o; if (t) { const l = String(p.tags || '').split(',').map(x => x.trim()).filter(Boolean); if (!l.some(x => x.toLowerCase() === t.toLowerCase())) l.push(t); p.tags = l.join(', '); } }
+      w.close(true); toast(ps.length + ' cliente(s) alterado(s).'); WM.refreshAll(); };
+    w.$('c').onclick = () => w.close(true);
+  } });
+}
+
 function formPessoa(tipo, id) {
   if (APP && !id && tipo === 'C') return bloq(WM.active, 'Cliente novo');
-  const C = tipo === 'C', P = id ? pess(id) : { id: 0, cod: String(1000 + DB.pessoas.length + 1), tipo, nome: '', doc: '', tel: '', cid: 'Campos dos Goytacazes', ativo: true };
-  WM.open({ key: 'pes' + (id || 'n' + Date.now()), code: C ? 'CAD_CLI_F' : 'CAD_FOR_F', title: (C ? 'Cliente ' : 'Fornecedor ') + (id ? P.cod + ' - ' + P.nome : '(novo)'), w: 720, h: 470, build(w) {
-    w.body.innerHTML = `${tabs(w, ['Dados', C ? 'Pedidos' : 'Títulos'])}<div class="pane on"><fieldset><legend>Dados cadastrais</legend><div class="row">${fld(w, 'cod', 'Código', '', 90)}${fld(w, 'nome', C ? 'Nome' : 'Razão social', 'style="width:400px"')}${ck(w, 'ativo', 'Ativo', P.ativo)}</div>
-      <div class="row" style="margin-top:6px">${fld(w, 'doc', 'CPF/CNPJ', '', 170)}${fld(w, 'tel', 'Telefone', '', 150)}${fld(w, 'cid', APP ? 'Endereço' : 'Cidade', '', APP ? 460 : 220)}</div></fieldset></div>
-      <div class="pane"><div data-f="h"></div></div>
-      <div class="acts"><span class="sp"></span><button class="b p" data-f="grava">Gravar</button><button class="b" data-f="canc">Cancela</button></div>`;
-    for (const k of ['cod', 'nome', 'doc', 'tel', 'cid']) w.$(k).value = P[k];
-    tabsBind(w);
-    const H = grid(w.$('h'), C ? { cols: [{ k: 'num', t: 'Pedido' }, { k: 'entrega', t: 'Entrega', d: 1 }, { k: 'tt', t: 'Total', v: totPed, n: 2, tot: 'sum' }, { k: 'status', t: 'Situação', f: tagSit }], sort: 'entrega', desc: 1, onOpen: r => formPedido(r.id), empty: 'Nenhum pedido.' }
-      : { cols: [{ k: 'doc', t: 'Documento' }, { k: 'venc', t: 'Vencimento', d: 1 }, { k: 'valor', t: 'Valor', n: 2, tot: 'sum' }, { k: 'sit', t: 'Situação', v: sitTit, f: tagSit }], sort: 'venc', desc: 1, empty: 'Nenhum título.' });
-    const hist = () => H.set(id ? (C ? DB.pedidos.filter(p => p.cliente === id) : DB.titulos.filter(t => t.pessoa === id)) : []);
+  const C = tipo === 'C', P = id ? pess(id) : { id: 0, cod: String(1000 + DB.pessoas.length + 1), tipo, nome: '', doc: '', tel: '', cid: APP ? '' : 'Campos dos Goytacazes', ativo: true };
+  if (!C) return formFornecedor(P, id);
+  const doApp = P.src === 'app', E0 = endDe(P);
+  WM.open({ key: 'pes' + (id || 'n' + Date.now()), code: 'CAD_CLI_F', title: 'Cliente ' + (id ? P.cod + ' · ' + P.nome : '(novo)'), w: 1100, h: 860, build(w) {
+    const ro = doApp ? 'readonly title="Vem do app da Vanessa: altere lá"' : '';
+    const ini = String(P.nome || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('');
+    w.body.innerHTML = `<div class="cab"><div class="av">${esc(ini)}</div><div style="flex:1;min-width:0"><div class="nm" data-f="hnm"></div><div class="bd" data-f="hbd"></div><div class="sub" data-f="hsub"></div></div>
+        <div class="acts">${['wa:WhatsApp', 'tel:Ligar', 'map:Ver no mapa', 'cp:Copiar endereço', 'est:Estatísticas'].map(x => { const [k, t] = x.split(':'); return `<button class="b" data-f="h_${k}">${t}</button>`; }).join('')}</div></div>
+      <div class="cols3">
+        <fieldset><legend>Identificação</legend>
+          <div class="row">${fld(w, 'cod', 'Código', ro, 80)}${fld(w, 'nome', 'Nome', ro + ' style="width:280px"')}</div>
+          <div class="row" style="margin-top:6px">${fld(w, 'apelido', 'Como chamar', 'placeholder="apelido"', 170)}${sel(w, 'pfj', 'Pessoa', [['F', 'Física'], ['J', 'Jurídica']], 110)}</div>
+          <div class="row" style="margin-top:6px">${fld(w, 'doc', 'CPF/CNPJ', '', 170)}${fld(w, 'nasc', 'Aniversário', 'type="date"', 150)}</div>
+          <div class="row" style="margin-top:6px">${fld(w, 'email', 'E-mail', 'type="email"', 200)}${fld(w, 'insta', 'Instagram', 'placeholder="@usuario"', 140)}</div>
+          <div class="row" style="margin-top:8px">${ck(w, 'ativo', 'Cliente ativo', P.ativo !== false)}</div></fieldset>
+        <fieldset><legend>Contato e endereço</legend>
+          <div class="row">${fld(w, 'tel', 'Telefone / WhatsApp', ro, 160)}${fld(w, 'tel2', 'Outro telefone', '', 150)}</div>
+          <div class="row" style="margin-top:6px">${fld(w, 'log', 'Logradouro', ro + ' style="width:250px"')}${fld(w, 'num', 'Número', ro, 70)}</div>
+          <div class="row" style="margin-top:6px">${fld(w, 'comp', 'Complemento', ro, 130)}${fld(w, 'bai', 'Bairro', ro, 170)}</div>
+          <div class="row" style="margin-top:6px">${fld(w, 'ref', 'Referência', ro + ' style="width:330px"')}</div>
+          <div class="row" style="margin-top:6px">${fld(w, 'cidade', 'Cidade', 'placeholder="Campos dos Goytacazes"', 190)}${fld(w, 'uf', 'UF', 'maxlength="2" placeholder="RJ"', 50)}${fld(w, 'cep', 'CEP', '', 100)}</div></fieldset>
+        <fieldset><legend>Relacionamento</legend>
+          <div class="row">${sel(w, 'segmento', 'Segmento', [['', '—'], ...SEGM], 180)}${sel(w, 'origem', 'Como conheceu', [['', '—'], ...ORIG], 150)}</div>
+          <div class="f" style="margin-top:6px"><label for="${w.id}tags">Etiquetas (separe por vírgula)</label><input class="in" id="${w.id}tags" data-f="tags" placeholder="ex.: casamento, prefere sem castanha"></div>
+          <div class="f" style="margin-top:6px"><label for="${w.id}obs">Observações internas</label><textarea class="in" id="${w.id}obs" data-f="obs" rows="3"></textarea></div>
+          ${doApp && P.obsApp ? `<p class="note" style="margin-top:6px"><b>Obs. no app:</b> ${esc(P.obsApp)}</p>` : ''}</fieldset>
+      </div>
+      <div class="kpis" data-f="k"></div>
+      <div style="display:flex;gap:12px;min-height:330px">
+        <div style="flex:3;display:flex;flex-direction:column;gap:6px;min-width:0"><b>Histórico de pedidos</b><div data-f="h" style="flex:1"></div></div>
+        <div style="flex:1.3;display:flex;flex-direction:column;gap:10px;min-width:260px">
+          <div class="ch" style="min-height:150px"><h4>Compras nos últimos 12 meses</h4><div class="fig" data-f="gm" style="min-height:110px"></div></div>
+          <div class="ch" style="flex:1;min-height:0;overflow:auto"><h4>Mais comprados</h4><div data-f="tp"></div></div></div></div>
+      <fieldset><legend>Anotações e contatos</legend><div class="row">${fld(w, 'nt', 'Nova anotação', 'placeholder="ex.: pediu orçamento para casamento em maio" style="width:560px"')}<button class="b" data-f="nadd">Anotar</button></div><div data-f="nl" class="notas"></div></fieldset>
+      <div class="acts"><span class="sp"></span><button class="b" data-f="canc">Fechar</button><button class="b p" data-f="grava">Gravar</button></div>`;
+    const set = (k, v) => w.$(k).value = v == null ? '' : v;
+    for (const k of ['cod', 'nome', 'apelido', 'doc', 'nasc', 'email', 'insta', 'tel', 'tel2', 'cidade', 'uf', 'cep', 'segmento', 'origem', 'tags', 'obs']) set(k, P[k]);
+    set('pfj', P.pfj || (String(P.doc || '').replace(/\D/g, '').length > 11 ? 'J' : 'F'));
+    if (APP || doApp) { set('log', E0.log); set('num', E0.num); set('comp', E0.comp); set('bai', E0.bai); set('ref', E0.ref); } else set('log', P.cid);
+    let notas = (P.notas || []).map(n => ({ ...n }));
+    const drawN = () => { w.$('nl').innerHTML = notas.length ? notas.slice().sort((a, b) => a.d < b.d ? 1 : -1).map(n => `<div><span>${esc(dbr(n.d.slice(0, 10)))} ${esc(n.d.slice(11, 16))}</span><p>${esc(n.t)}</p><button class="b ln" data-del="${esc(n.d)}" title="Excluir anotação">✕</button></div>`).join('') : '<div class="empty" style="padding:8px">Nenhuma anotação.</div>';
+      $$('[data-del]', w.$('nl')).forEach(b => b.onclick = () => { notas = notas.filter(n => n.d !== b.dataset.del); w.dirty = true; drawN(); }); };
+    drawN();
+    w.$('nadd').onclick = () => { const t = w.$('nt').value.trim(); if (!t) return; const d = new Date(); notas.push({ d: isoD(d) + ' ' + d.toTimeString().slice(0, 5), t }); w.$('nt').value = ''; w.dirty = true; drawN(); };
+    w.$('nt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); w.$('nadd').click(); } });
+    const itensTxt = p => p.itens.map(i => nf(i.qtd, 0) + ' ' + prod(i.prod).nome.toLowerCase()).join(', ');
+    const H = grid(w.$('h'), { cols: [{ k: 'num', t: 'Pedido', w: 70 }, { k: 'emissao', t: 'Emissão', d: 1 }, { k: 'entrega', t: 'Entrega', d: 1 }, { k: 'it', t: 'Itens', w: 330, v: itensTxt }, { k: 'un', t: 'Unidades', v: p => p.itens.reduce((s, i) => s + i.qtd, 0), n: 0, tot: 'sum' }, { k: 'tt', t: 'Total', v: totPed, n: 2, tot: 'sum' }, { k: 'status', t: 'Situação', f: tagSit, a: 'c' }],
+      sort: 'entrega', desc: 1, onOpen: r => formPedido(r.id), empty: 'Nenhum pedido deste cliente.' });
+    const kp = (a, b, c = '') => `<div class="kpi"><small>${esc(a)}</small><b>${esc(b)}</b>${c ? `<em>${esc(c)}</em>` : ''}</div>`;
+    const cab = () => { const s = (id && cliStats().get(id)) || SEM, ad = anivDias(w.$('nasc').value);
+      w.$('hnm').textContent = (w.$('nome').value || 'Novo cliente') + (w.$('apelido').value ? ' · ' + w.$('apelido').value : '');
+      w.$('hbd').innerHTML = tagCli(s.sit) + ' ' + tagABC(s.abc) + (w.$('segmento').value ? ' ' + tag(w.$('segmento').value, 't-cn') : '') + (ad != null && ad <= 30 ? ' ' + tag(ad ? 'Aniversário em ' + ad + ' dia(s)' : 'Aniversário hoje', 't-am') : '')
+        + String(w.$('tags').value || '').split(',').map(x => x.trim()).filter(Boolean).map(x => ' ' + tag(x, 't-cn')).join('');
+      w.$('hsub').textContent = [s.pri ? 'Cliente desde ' + MES[+s.pri.slice(5, 7) - 1] + '/' + s.pri.slice(0, 4) : 'Ainda sem compras entregues', w.$('tel').value, [w.$('bai').value, w.$('cidade').value].filter(Boolean).join(' · ')].filter(Boolean).join('  ·  '); return s; };
+    const hist = () => {
+      const s = cab(), ps = id ? DB.pedidos.filter(p => p.cliente === id) : [], fut = ps.filter(p => p.status === 'Confirmado' || p.status === 'Orçamento').sort((a, b) => a.entrega < b.entrega ? -1 : 1);
+      const ab = DB.titulos.filter(t => t.tipo === 'R' && t.pessoa === id && t.status === 'Aberto').reduce((x, t) => x + t.valor, 0);
+      w.$('k').innerHTML = kp('Pedidos entregues', String(s.n), fut.length ? fut.length + ' a entregar' : '') + kp('Total comprado', brl(s.tot), s.n ? 'ticket médio ' + brl(s.tot / s.n) : '')
+        + kp('Últimos 12 meses', brl(s.tot12), s.n12 + ' pedido(s)') + kp('Última compra', s.ult ? dbr(s.ult) : '—', s.ult ? 'há ' + s.dias + ' dias' : '')
+        + kp('Frequência', s.freq ? 'a cada ' + s.freq + ' dias' : '—', s.pri ? 'desde ' + dbr(s.pri) : '') + kp('Próxima entrega', fut[0] ? dbr(fut[0].entrega) : '—', fut[0] ? brl(totPed(fut[0])) : '')
+        + kp('Em aberto', brl(ab), ab ? 'a receber' : 'nada pendente');
+      H.set(ps);
+      const q = new Map(); for (const p of ps) if (p.status === 'Entregue') for (const i of p.itens) q.set(i.prod, (q.get(i.prod) || 0) + i.qtd);
+      const tpr = [...q].sort((a, b) => b[1] - a[1]).map(([pid, v]) => ({ l: prod(pid).nome, v }));
+      w.$('tp').innerHTML = tpr.length ? hbars(tpr, v => nf(v, 0) + ' un', 1) : '<div class="empty">Sem compras entregues.</div>';
+      const ks = mesesEntre(addD(hoje(), -334).slice(0, 8) + '01', hoje()), gm = ks.map(k => ({ l: MES[+k.slice(5, 7) - 1].slice(0, 1).toUpperCase(), v: ps.filter(p => p.status === 'Entregue' && ym(p.entrega) === k).reduce((x, p) => x + totPed(p), 0) }));
+      chart(w.$('gm'), (sv, W, Hh) => barras(sv, W, Hh, gm, 'var(--caramel)', 'var(--pink)'));
+    };
+    hist(); w.onRefresh = () => { if (!w.dirty) hist(); };
+    for (const k of ['nasc', 'apelido', 'segmento', 'tags', 'cidade']) w.$(k).addEventListener('input', cab), w.$(k).addEventListener('change', cab);
+    const endTxt = () => [[w.$('log').value, w.$('num').value].filter(Boolean).join(', '), w.$('comp').value, w.$('bai').value, w.$('cidade').value || (APP ? 'Campos dos Goytacazes' : ''), w.$('uf').value || (APP ? 'RJ' : '')].filter(Boolean).join(' - ');
+    w.$('h_wa').onclick = () => { const u = zap(w.$('tel').value); u ? window.open(u, '_blank') : toast('Cliente sem telefone.', 1); };
+    w.$('h_tel').onclick = () => { const n = String(w.$('tel').value || '').replace(/\D/g, ''); n ? (location.href = 'tel:' + n) : toast('Cliente sem telefone.', 1); };
+    w.$('h_map').onclick = () => { const e = endTxt(); e ? window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(e), '_blank') : toast('Cliente sem endereço.', 1); };
+    w.$('h_cp').onclick = () => { const e = endTxt() + (w.$('ref').value ? ' (Ref.: ' + w.$('ref').value + ')' : ''); navigator.clipboard.writeText(e).then(() => toast('Endereço copiado.'), () => toast('O navegador bloqueou a cópia.', 1)); };
+    w.$('h_est').onclick = () => id ? telaPainel('prod', id) : toast('Grave o cliente primeiro.', 1);
+    w.body.addEventListener('input', e => { if (e.target.dataset.f !== 'nt') w.dirty = true; });
+    w.save = () => {
+      const nome = w.$('nome').value.trim().toUpperCase(); if (!nome) return avisa(w, 'Informe o nome.');
+      const x = { apelido: w.$('apelido').value.trim(), pfj: w.$('pfj').value, doc: w.$('doc').value.trim(), nasc: w.$('nasc').value, email: w.$('email').value.trim(), insta: w.$('insta').value.trim(), tel2: w.$('tel2').value.trim(),
+        cidade: w.$('cidade').value.trim(), uf: w.$('uf').value.trim().toUpperCase(), cep: w.$('cep').value.trim(), segmento: w.$('segmento').value, origem: w.$('origem').value, tags: w.$('tags').value.trim(), obs: w.$('obs').value.trim(), notas, ativo: w.$('ativo').checked };
+      if (!doApp) Object.assign(x, { cod: w.$('cod').value.trim(), nome, tel: w.$('tel').value.trim(), cid: w.$('log').value.trim() });
+      Object.assign(P, x);
+      if (!P.id) { P.id = nid('pes'); DB.pessoas.push(P); id = P.id; }
+      w.dirty = false; toast('Cadastro gravado.'); w.setTitle('Cliente ' + P.cod + ' · ' + P.nome); WM.refreshAll(w); hist();
+    };
+    w.$('grava').onclick = w.save; w.$('canc').onclick = () => w.close();
+  } });
+}
+function formFornecedor(P, id) {
+  WM.open({ key: 'pes' + (id || 'n' + Date.now()), code: 'CAD_FOR_F', title: 'Fornecedor ' + (id ? P.cod + ' - ' + P.nome : '(novo)'), w: 1000, h: 700, build(w) {
+    const doApp = P.src === 'app';
+    w.body.innerHTML = `<fieldset><legend>Dados cadastrais${doApp ? ' · <span style="font-weight:400">gerado pelo app</span>' : ''}</legend><div class="row">${fld(w, 'cod', 'Código', '', 90)}${fld(w, 'nome', 'Razão social', 'style="width:380px"')}${fld(w, 'doc', 'CPF/CNPJ', '', 170)}${fld(w, 'tel', 'Telefone', '', 150)}${ck(w, 'ativo', 'Ativo', P.ativo !== false)}</div></fieldset>
+      <div class="kpis" data-f="k"></div><b>Títulos</b><div data-f="h" style="flex:1;min-height:260px"></div>
+      <div class="acts"><span class="sp"></span><button class="b" data-f="canc">Fechar</button><button class="b p" data-f="grava">Gravar</button></div>`;
+    for (const k of ['cod', 'nome', 'doc', 'tel']) w.$(k).value = P[k] || '';
+    if (doApp) { $$('fieldset input', w.body).forEach(i => i.disabled = true); w.$('grava').style.display = 'none'; }
+    const H = grid(w.$('h'), { cols: [{ k: 'doc', t: 'Documento' }, { k: 'hist', t: 'Histórico', w: 260 }, { k: 'emissao', t: 'Emissão', d: 1 }, { k: 'venc', t: 'Vencimento', d: 1 }, { k: 'valor', t: 'Valor', n: 2, tot: 'sum' }, { k: 'cat', t: 'Categoria', w: 140 }, { k: 'sit', t: 'Situação', v: sitTit, f: tagSit }], sort: 'venc', desc: 1, onOpen: t => formBaixa(w, t), empty: 'Nenhum título.' });
+    const kp = (a, b) => `<div class="kpi"><small>${esc(a)}</small><b>${esc(b)}</b></div>`;
+    const hist = () => { const ts = id ? DB.titulos.filter(t => t.pessoa === id) : [], tot = ts.filter(t => t.status !== 'Cancelado').reduce((s, t) => s + t.valor, 0), ab = ts.filter(t => t.status === 'Aberto').reduce((s, t) => s + t.valor, 0);
+      w.$('k').innerHTML = kp('Títulos', String(ts.length)) + kp('Total', brl(tot)) + kp('Em aberto', brl(ab)) + kp('Pago', brl(tot - ab)); H.set(ts); };
     hist(); w.onRefresh = hist;
     w.body.addEventListener('input', () => w.dirty = true);
-    w.save = () => {
-      if (ro(w, P)) return; const nome = w.$('nome').value.trim().toUpperCase(); if (!nome) return avisa(w, 'Informe o nome.');
-      Object.assign(P, { cod: w.$('cod').value.trim(), nome, doc: w.$('doc').value.trim(), tel: w.$('tel').value.trim(), cid: w.$('cid').value.trim(), ativo: w.$('ativo').checked });
+    w.save = () => { if (ro(w, P)) return; const nome = w.$('nome').value.trim().toUpperCase(); if (!nome) return avisa(w, 'Informe o nome.');
+      Object.assign(P, { cod: w.$('cod').value.trim(), nome, doc: w.$('doc').value.trim(), tel: w.$('tel').value.trim(), ativo: w.$('ativo').checked });
       if (!P.id) { P.id = nid('pes'); DB.pessoas.push(P); id = P.id; }
-      w.dirty = false; toast('Cadastro gravado.'); w.setTitle((C ? 'Cliente ' : 'Fornecedor ') + P.cod + ' - ' + P.nome); WM.refreshAll(w);
-    };
+      w.dirty = false; toast('Cadastro gravado.'); w.setTitle('Fornecedor ' + P.cod + ' - ' + P.nome); WM.refreshAll(w); hist(); };
     w.$('grava').onclick = w.save; w.$('canc').onclick = () => w.close();
   } });
 }
@@ -1337,8 +1496,8 @@ const DIM = [['Vendas', [['prod', 'Produto'], ['grupo', 'Categoria do produto'],
   ['Compras e custos', [['ins', 'Insumo comprado'], ['cons', 'Insumo consumido (pela receita)'], ['desp', 'Despesa por categoria'], ['forn', 'Fornecedor / despesa por favorecido']]]];
 const DIMN = Object.fromEntries(DIM.flatMap(g => g[1]));
 const VENDA = new Set(DIM[0][1].map(d => d[0]));
-function telaPainel(dimIni) {
-  WM.open({ key: 'EST_PAI', code: 'EST_PAI', title: 'Estatísticas', w: 1200, h: 700, reuse: w => { if (dimIni) { w.$('dim').value = dimIni; w.run(); } }, build(w) {
+function telaPainel(dimIni, cliIni) {
+  WM.open({ key: 'EST_PAI', code: 'EST_PAI', title: 'Estatísticas', w: 1200, h: 700, reuse: w => { if (dimIni) w.$('dim').value = dimIni; if (cliIni) w.LKc.set(cliIni); else w.run(); }, build(w) {
     const gruposPA = [...new Set(DB.produtos.filter(p => p.tipo === 'PA').map(p => p.grupo).filter(Boolean))].sort();
     w.body.innerHTML = `<fieldset><legend>Filtros</legend><div class="row" style="align-items:stretch"><div class="row" style="flex:1">${perHtml(w)}
         <div class="f"><label for="${w.id}dim">Analisar por</label><select class="in" id="${w.id}dim" data-f="dim" style="width:250px">${DIM.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</optgroup>`).join('')}</select></div>
@@ -1349,7 +1508,7 @@ function telaPainel(dimIni) {
       <div class="row" style="align-items:center"><b data-f="tit" style="font-size:14px;flex:1"></b><span data-f="obs" style="color:var(--mut)"></span><button class="b" data-f="csv">Exportar planilha</button></div>
       <div data-f="g" style="min-height:260px"></div>`;
     const get = perBind(w, 'mes', () => w.run());
-    const LKc = lkBind(w, 'cli', 'cliente', null, () => w.run()), LKp = lkBind(w, 'pro', 'produto', ['PA'], () => w.run()), LKi = lkBind(w, 'ins', 'produto', ['MP', 'EM'], () => w.run());
+    const LKc = w.LKc = lkBind(w, 'cli', 'cliente', null, () => w.run && w.run()), LKp = lkBind(w, 'pro', 'produto', ['PA'], () => w.run()), LKi = lkBind(w, 'ins', 'produto', ['MP', 'EM'], () => w.run());
     if (dimIni) w.$('dim').value = dimIni;
     const barra = (v, r) => `<div style="display:flex;align-items:center;gap:8px;min-width:240px"><div class="pbar" style="flex:1;height:11px;background:var(--hov);border-radius:6px;overflow:hidden"><div style="width:${Math.max(.6, r.rel)}%;height:100%;background:${r.pos === 1 ? 'var(--pink)' : 'var(--caramel)'};border-radius:6px"></div></div><b style="font-weight:600;width:54px;text-align:right">${nf(v, 1)}%</b></div>`;
     let G = null;
@@ -1417,7 +1576,7 @@ function telaPainel(dimIni) {
     w.$('busca').onclick = () => w.run();
     w.$('limpa').onclick = () => { LKc.set(null); LKp.set(null); LKi.set(null); w.$('grp').value = ''; w.$('fut').checked = false; w.$('med').value = 'v'; w.$('top').value = '20'; w.$('pp').value = 'mes'; w.$('pp').onchange(); };
     w.$('csv').onclick = () => G && exportarCSV(G, 'estatistica_' + w.$('dim').value);
-    w.onRefresh = () => w.run(); w.run();
+    w.onRefresh = () => w.run(); if (cliIni) LKc.set(cliIni); else w.run();
   } });
 }
 
@@ -1551,6 +1710,8 @@ const WG = {
   top: { t: 'Mais vendidos no mês', r: () => { const a = mesAtual(), q = new Map(); for (const p of DB.pedidos) if (p.status === 'Entregue' && p.dtEntrega >= a.de) for (const i of p.itens) q.set(i.prod, (q.get(i.prod) || 0) + i.qtd); const r = [...q].sort((x, y) => y[1] - x[1]).slice(0, 5).map(([id, v]) => ({ l: prod(id).nome, v })); return r.length ? hbars(r, v => nf(v, 0) + ' un', 1) : '<div class="empty">Sem vendas no mês.</div>'; } },
   graf_fat: { t: 'Faturamento dos últimos 6 meses', d: 2, r: () => '<div class="fig" data-chart="fat"></div>' },
   graf_saldo: { t: 'Saldo projetado · próximos 30 dias', d: 2, r: () => '<div class="fig" data-chart="saldo"></div>' },
+  aniv: { t: 'Aniversariantes · próximos 30 dias', r: () => { const l = DB.pessoas.filter(p => p.tipo === 'C' && (anivDias(p.nasc) ?? 99) <= 30).sort((a, b) => anivDias(a.nasc) - anivDias(b.nasc)); return l.length ? `<ul>${l.slice(0, 6).map(p => li(p.nome, anivDias(p.nasc) ? 'em ' + anivDias(p.nasc) + ' dias' : 'hoje', 'cli:' + p.id)).join('')}</ul>` : '<div class="sub">Nenhum aniversário nos próximos 30 dias. Cadastre a data na ficha do cliente.</div>'; } },
+  reativar: { t: 'Clientes para reativar', r: () => { const S = cliStats(), l = DB.pessoas.filter(p => p.tipo === 'C' && p.ativo !== false && (S.get(p.id) || {}).sit === 'Inativo').sort((a, b) => S.get(b.id).tot - S.get(a.id).tot); return l.length ? `<ul>${l.slice(0, 6).map(p => li(p.nome, S.get(p.id).dias + ' dias', 'cli:' + p.id)).join('')}</ul><div class="sub">Bons clientes que pararam de comprar</div>` : '<div class="sub">Nenhum cliente inativo.</div>'; } },
 };
 function homeRender() {
   const h = $('#home'); if (!h || !DB) return;
@@ -1568,7 +1729,7 @@ $('#home').addEventListener('click', e => {
   const d = t.dataset;
   if (d.h === 'edit') { HEDIT = true; homeRender(); } else if (d.h === 'ok') { HEDIT = false; hSave(); homeRender(); } else if (d.h === 'pad') { HOME = HPAD.map(x => x.slice()); hSave(); homeRender(); } else if (d.h === 'spot') spot();
   else if (d.add) { HOME.push([d.add, WG[d.add].d || 1]); hSave(); homeRender(); } else if (d.sz) { const x = HOME[+d.sz]; x[1] = x[1] > 1 ? 1 : 2; hSave(); homeRender(); } else if (d.rm) { HOME.splice(+d.rm, 1); hSave(); homeRender(); }
-  else if (d.go && !HEDIT) { const [k, a, b] = d.go.split(':'); if (k === 'tela') { if (a === 'FIN_REC' && b) telaTitulos('R', b); else abrir(a); } else if (k === 'ped') formPedido(+a); else if (k === 'prod') formProduto(+a); }
+  else if (d.go && !HEDIT) { const [k, a, b] = d.go.split(':'); if (k === 'tela') { if (a === 'FIN_REC' && b) telaTitulos('R', b); else abrir(a); } else if (k === 'ped') formPedido(+a); else if (k === 'prod') formProduto(+a); else if (k === 'cli') formPessoa('C', +a); }
 });
 let hDrag = null;
 $('#home').addEventListener('dragstart', e => { const a = e.target.closest('.wd'); if (!a || !HEDIT) return; hDrag = +a.dataset.i; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', a.dataset.k); } catch (x) { } });
@@ -1661,6 +1822,7 @@ document.addEventListener('keydown', e => {
 const SUPA_URL = 'https://stwqlmxymyixgbwxynxh.supabase.co';
 const SUPA_KEY = 'sb_publishable_jBjgD5yEzdHdGT1pEZ6Jkw_kj3lowPV';
 const OVL_ID = 'principal';
+const XCLI = ['apelido', 'pfj', 'doc', 'nasc', 'email', 'insta', 'tel2', 'cidade', 'uf', 'cep', 'segmento', 'origem', 'tags', 'obs', 'notas', 'ativo'];
 let SB = null, OVL_T = null, OVL_JSON = '', SEM_TAB = false;
 // ids estáveis entre atualizações: a mesma chave do app recebe sempre o mesmo id interno
 const IDK = new Map(), SEQK = {};
@@ -1731,7 +1893,7 @@ function montarDoApp(A, O) {
   // pessoas
   const pesP = o => { const pe = Object.assign({ src: 'app', doc: '', tel: '', cid: '', ativo: true }, o); pe.id = kid('pes', pe.key); DB.pessoas.push(pe); return pe.id; };
   const KC = new Map(), KCN = new Map();
-  for (const c of A.clientes) { const id = pesP({ key: 'app:cli:' + c.id, cod: c.codigo != null ? String(c.codigo) : '', tipo: 'C', nome: String(c.nome || '').toUpperCase(), tel: c.tel || '', cid: c.end || '' });
+  for (const c of A.clientes) { const id = pesP(Object.assign({ key: 'app:cli:' + c.id, cod: c.codigo != null ? String(c.codigo) : '', tipo: 'C', nome: String(c.nome || '').toUpperCase(), tel: c.tel || '', cid: c.end || '', end: c.end || '', ref: c.ref || '', obsApp: c.obs || '' }, (O.cli || {})['app:cli:' + c.id] || {}));
     const d = dig(c.tel || c.id).slice(-9); if (d) KC.set(d, id); KCN.set(nmz(c.nome), id); }
   const FORN = pesP({ key: 'app:forn', cod: 'F001', tipo: 'F', nome: 'COMPRAS LANÇADAS NO APP' });
   const MOB = pesP({ key: 'app:mo', cod: 'F002', tipo: 'F', nome: 'MÃO DE OBRA (APP)' });
@@ -1796,10 +1958,11 @@ function montarDoApp(A, O) {
 // o que é do ERP, com referências por chave (os ids internos mudam a cada carga)
 function overlay() {
   const kP = id => (prod(id) || {}).key, kPe = id => (pess(id) || {}).key;
-  const o = { v: 1, empresa: DB.empresa, contas: DB.contas, prod: {}, pessoas: [], titulos: [], baixas: {}, ajustes: [] };
+  const o = { v: 1, empresa: DB.empresa, contas: DB.contas, prod: {}, cli: {}, pessoas: [], titulos: [], baixas: {}, ajustes: [] };
   for (const P of DB.produtos) { const x = {}; if (P.ncm) x.ncm = P.ncm; if (P.emin) x.emin = P.emin; if (P.rec && (P.rec.modo || P.rec.peso || P.rec.tempo || P.rec.validade || P.rec.alerg)) x.rec = P.rec;
     if (P.tipo === 'EM') x.tipo = 'EM'; if (P.tipo === 'SA') { x.lote = P.lote; x.un = P.un; x.ficha = P.ficha.map(f => ({ k: kP(f.prod), q: f.qtd })); }
     if (Object.keys(x).length) o.prod[P.key] = x; }
+  for (const pe of DB.pessoas) if (pe.src === 'app' && pe.tipo === 'C') { const x = {}; for (const k of XCLI) { const v = pe[k]; if (k === 'ativo' ? v === false : Array.isArray(v) ? v.length : v) x[k] = v; } if (Object.keys(x).length) o.cli[pe.key] = x; }
   for (const pe of DB.pessoas) if (pe.src !== 'app') { if (!pe.key) { pe.key = 'erp:pes:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); IDK.set('pes|' + pe.key, pe.id); } const c = Object.assign({}, pe); delete c.id; delete c.src; o.pessoas.push(c); }
   for (const t of DB.titulos) {
     if (t.src === 'app') { if (t.status === 'Pago' && !t.pagoApp) o.baixas[t.key] = { dtPag: t.dtPag, conta: t.conta, juros: t.juros || 0, descB: t.descB || 0 }; continue; }
