@@ -171,6 +171,9 @@ table tr:hover td{background:var(--bg);}
 .cal-dia.fora.com.n3{background:#ef94b3;}
 .cal-dia.fora.com.n4{background:var(--brand);}
 .cal-dia.fora.com.n0{background:var(--surface);border-color:var(--divider);}
+.cal-dia.bq,.cal-dia.bq.n0{background:#e9eaed;border-color:#d5d7dc;}
+.cal-dia.bq .bqm{font-size:9px;color:#6b7280;margin-top:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1;}
+.cal-dia.bqo{box-shadow:inset 0 -4px 0 #6b7280;}   /* dia bloqueado que já tem pedido: mantém a cor e ganha uma faixa cinza */
 .cal-dia.hoje{box-shadow:0 0 0 2px var(--brown-dark,#6e4122) inset;}
 .cal-dia.sel{box-shadow:0 0 0 2px var(--brand) inset;}
 .cal-sem{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--brown-dark,#6e4122);border-left:1px solid var(--divider);}
@@ -2089,7 +2092,6 @@ function _fichaPrePedidosHtml(f) {
       ${_ppErro ? `<div class="pf-v" style="color:#b91c1c;">Erro ao ler os pré-pedidos: ${_esc(_ppErro)}</div>` : ''}
       <div class="pf-t">Aguardando confirmação <small>${ab.length}</small></div>
       ${ab.map(linha).join('') || '<div class="pf-v">Nenhum pré-pedido aguardando</div>'}
-      ${fe.length ? `<div class="pf-t">Encerrados <small>${fe.length}</small></div>` + fe.map(x => linha(x).replace('</b><i>', `</b><em style="font-style:normal;font-size:11px;color:#9ca3af;">${x.status}</em><i>`)).join('') : ''}
       <div class="pf-t">Dias sem pedidos <small>${bloqueiosFuturos().length}</small></div>
       ${bloqueiosFuturos().map(b => `<div class="lr"><span class="lr-n">${b.inicio === b.fim ? _bqBr(b.inicio) : _bqBr(b.inicio) + ' a ' + _bqBr(b.fim)}<small>${_esc(b.motivo || 'sem motivo')}</small></span><button class="nav-back" style="color:#b91c1c;" onclick="bloqueioRemover(${b.id})">Remover</button></div>`).join('') || '<div class="pf-v">Nenhum período bloqueado</div>'}
       <div class="pf-r" style="flex-wrap:wrap;gap:8px;padding:10px 14px;">
@@ -2098,6 +2100,7 @@ function _fichaPrePedidosHtml(f) {
         <input id="bqMot" type="text" placeholder="Motivo (só vocês veem)" style="flex:1 1 100%;box-sizing:border-box;padding:8px;border:1px solid #d9dce1;border-radius:8px;font-size:14px;">
         <button style="flex:1 1 100%;padding:11px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-size:15px;font-weight:600;" onclick="bloqueioAdicionar()">Bloquear dias</button>
       </div>
+      ${fe.length ? `<div class="pf-t">Encerrados <small>${fe.length}</small></div>` + fe.map(x => linha(x).replace('</b><i>', `</b><em style="font-style:normal;font-size:11px;color:#9ca3af;">${x.status}</em><i>`)).join('') : ''}
       <div class="pf-t">Link do cardápio</div>
       <div class="pf-r"><span style="max-width:100%;word-break:break-all;font-size:12px;">${_esc(LINK_CARDAPIO)}</span></div>
     </div>
@@ -2109,6 +2112,7 @@ function _fichaPrePedidosHtml(f) {
 }
 /* ---- dias sem pedidos: o cardápio público recusa essas datas ---- */
 const _bqBr = s => String(s).split('-').reverse().join('/').slice(0, 5);
+function bloqueioDoDia(k) { return bloqueios.find(b => k >= b.inicio && k <= b.fim) || null; }
 function bloqueiosFuturos() {
   const h = new Date(); const hoje = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0');
   return bloqueios.filter(b => b.fim >= hoje).sort((a, b) => a.inicio.localeCompare(b.inicio));
@@ -2117,6 +2121,7 @@ async function carregarBloqueios() {
   const { data, error } = await sbClient.from('agenda_bloqueios').select('*').order('inicio', { ascending: true });
   if (error) { console.warn('agenda_bloqueios:', error.message); return; }
   bloqueios = data || [];
+  try { renderCalendario(); } catch (e) {}
   _fichas.filter(f => f.tipo === 'prepedidos').forEach(f => _fichaRender(f.id));
 }
 async function bloqueioAdicionar() {
@@ -3596,8 +3601,11 @@ function renderCalendario() {
       if (!dentro && r) cls.push('com');
       if (k === hojeKey) cls.push('hoje');
       if (k === _calSelecionado) cls.push('sel');
+      const bq = (dentro || r) ? bloqueioDoDia(k) : null;
+      if (bq) cls.push(r ? 'bqo' : 'bq');
       let inner = `<div class="dn">${d.getDate()}</div>`;
-      if (r) inner += `<div class="dq"${r.doces===0&&r.bc>0?' style="color:var(--brown-dark,#6e4122)"':''}>${_calFmt(r.doces>0?r.doces:r.bc)}</div><div class="dp">${r.n}${r.bc>0?'<i></i>':''}</div>`;
+      if (bq && !r) inner += `<div class="bqm" title="${_esc(bq.motivo || 'Bloqueado')}">${_esc(bq.motivo || 'Bloqueado')}</div>`;
+      else if (r) inner += `<div class="dq"${r.doces===0&&r.bc>0?' style="color:var(--brown-dark,#6e4122)"':''}>${_calFmt(r.doces>0?r.doces:r.bc)}</div><div class="dp">${r.n}${r.bc>0?'<i></i>':''}</div>`;
       else if (dentro && c >= 5) inner += '<div class="livre">livre</div>';
       grade += (dentro || r) ? `<div class="${cls.join(' ')}" onclick="calendarioDia('${k}')">${inner}</div>` : `<div class="${cls.join(' ')}">${inner}</div>`;
     }
@@ -3608,7 +3616,7 @@ function renderCalendario() {
   let acao = '';
   if (_calSelecionado) {
     const d = new Date(_calSelecionado + 'T00:00:00');
-    acao = `<div class="cal-acao"><span>${_SEMANA_LONGA[d.getDay()]}, ${_calP2(d.getDate())}/${_calP2(d.getMonth()+1)} · sem encomendas</span>
+    acao = `<div class="cal-acao"><span>${_SEMANA_LONGA[d.getDay()]}, ${_calP2(d.getDate())}/${_calP2(d.getMonth()+1)} · ${bloqueioDoDia(_calSelecionado) ? 'bloqueado' + (bloqueioDoDia(_calSelecionado).motivo ? ': ' + _esc(bloqueioDoDia(_calSelecionado).motivo) : '') : 'sem encomendas'}</span>
       <button class="btn btn-rosa" onclick="novoPedidoNaData('${_calSelecionado}')">➕ Novo pedido</button></div>`;
   }
   const naoAtual = _calAno !== new Date().getFullYear() || _calMes !== new Date().getMonth();
@@ -3622,7 +3630,7 @@ function renderCalendario() {
     </div>
     <div class="cal-grade">${grade}</div>
     ${acao}
-    <div class="cal-leg"><b style="background:var(--surface)"></b>vazio <b style="background:#fdeef3"></b>até 499 <b style="background:#f9cfdd"></b>500–1.199 <b style="background:#ef94b3"></b>1.200–1.999 <b style="background:#d94d7d"></b>2.000+ &nbsp;<i></i> bem casados</div>
+    <div class="cal-leg"><b style="background:var(--surface)"></b>vazio <b style="background:#fdeef3"></b>até 499 <b style="background:#f9cfdd"></b>500–1.199 <b style="background:#ef94b3"></b>1.200–1.999 <b style="background:#d94d7d"></b>2.000+ &nbsp;<i></i> bem casados &nbsp;<b style="background:#e9eaed"></b>bloqueado</div>
   </div>`;
 }
 
@@ -3673,7 +3681,8 @@ function mostrarPedidosDoDia(data, lista) {
     </div>`;
   }).join('');
 
-  document.getElementById('agendaDiaConteudo').innerHTML = `
+  const _bqd = bloqueioDoDia(data);
+  document.getElementById('agendaDiaConteudo').innerHTML = (_bqd ? `<div style="margin-bottom:8px;padding:8px 10px;border-radius:9px;background:#e9eaed;color:#4b5563;font-size:12.5px;">Dia bloqueado${_bqd.motivo ? ': ' + _esc(_bqd.motivo) : ''}</div>` : '') + `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px;">
       <button class="btn btn-marrom" style="padding:8px 6px;font-size:13px;min-height:38px;"
         onclick="abrirA4(_agendaDiaData,_agendaDiaPedidos)">🖨️ Mapa do dia (A4)</button>
