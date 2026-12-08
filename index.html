@@ -2910,7 +2910,14 @@ function atualizarTotalComEntrega() {
 }
 
 /* ===== FINALIZAR PEDIDO ===== */
-async function finalizarPedido() {
+let _salvandoPedido = false;
+async function finalizarPedido() {               /* um único salvamento por vez: toque duplo não cria dois pedidos */
+  if (_salvandoPedido) return;
+  _salvandoPedido = true;
+  try { await _finalizarPedido(); }
+  finally { _salvandoPedido = false; try { atualizarBotaoSalvar(); } catch (e) {} }
+}
+async function _finalizarPedido() {
   const telefone = document.getElementById('telefone').value.trim();
   const cliente  = document.getElementById('cliente').value.trim();
   const dataEntrega = document.getElementById('entrega').value;
@@ -4616,6 +4623,7 @@ function limparFiltros(){ document.getElementById('filtroBusca').value=''; docum
 document.getElementById('produto').addEventListener('change', atualizarValor);
 function atualizarBotaoSalvar() {
   const b = document.getElementById('btnSalvarPedido'); if (!b) return;
+  if (_salvandoPedido) { b.disabled = true; return; }      /* o toque que está salvando não pode reabrir o botão */
   const v = id => (document.getElementById(id)?.value || '').trim();
   b.disabled = !(v('cliente') && v('telefone') && v('entrega') && itensPedidoAtual.length > 0);
 }
