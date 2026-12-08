@@ -1484,6 +1484,7 @@ function salvarLS() {
  
 let pedidos = [], produtos = [], insumos = [], clientes = [], tiposInsumos = [];
 let _ppErro = '';
+let bloqueios = [];       /* períodos sem pedidos (tabela agenda_bloqueios) */
 let prePedidos = [];     /* pedidos feitos pelo link do cardápio, aguardando a Vanessa confirmar */
 let tabelasPreco = [];   /* [{id, vigencia:'AAAA-MM-DD', precos:{idProduto:preco}}] */
 let tiposMassa = [], massasDiario = [];
@@ -1542,6 +1543,7 @@ async function carregarSistema() {
   tiposMassa = tm; massasDiario = md;
   prePedidos = (await sbListar('pre_pedidos')).sort((a, b) => String(b.criado).localeCompare(String(a.criado)));
   _ppConhecidos = new Set(prePedidos.filter(x => x.status === 'aguardando').map(x => x.id));
+  carregarBloqueios();
 }
  
  
@@ -2088,6 +2090,14 @@ function _fichaPrePedidosHtml(f) {
       <div class="pf-t">Aguardando confirmação <small>${ab.length}</small></div>
       ${ab.map(linha).join('') || '<div class="pf-v">Nenhum pré-pedido aguardando</div>'}
       ${fe.length ? `<div class="pf-t">Encerrados <small>${fe.length}</small></div>` + fe.map(x => linha(x).replace('</b><i>', `</b><em style="font-style:normal;font-size:11px;color:#9ca3af;">${x.status}</em><i>`)).join('') : ''}
+      <div class="pf-t">Dias sem pedidos <small>${bloqueiosFuturos().length}</small></div>
+      ${bloqueiosFuturos().map(b => `<div class="lr"><span class="lr-n">${b.inicio === b.fim ? _bqBr(b.inicio) : _bqBr(b.inicio) + ' a ' + _bqBr(b.fim)}<small>${_esc(b.motivo || 'sem motivo')}</small></span><button class="nav-back" style="color:#b91c1c;" onclick="bloqueioRemover(${b.id})">Remover</button></div>`).join('') || '<div class="pf-v">Nenhum período bloqueado</div>'}
+      <div class="pf-r" style="flex-wrap:wrap;gap:8px;padding:10px 14px;">
+        <label style="font-size:12px;color:#6b7280;flex:1 1 120px;">De<input id="bqIni" type="date" style="display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #d9dce1;border-radius:8px;font-size:14px;"></label>
+        <label style="font-size:12px;color:#6b7280;flex:1 1 120px;">Até (opcional)<input id="bqFim" type="date" style="display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:8px;border:1px solid #d9dce1;border-radius:8px;font-size:14px;"></label>
+        <input id="bqMot" type="text" placeholder="Motivo (só vocês veem)" style="flex:1 1 100%;box-sizing:border-box;padding:8px;border:1px solid #d9dce1;border-radius:8px;font-size:14px;">
+        <button style="flex:1 1 100%;padding:11px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-size:15px;font-weight:600;" onclick="bloqueioAdicionar()">Bloquear dias</button>
+      </div>
       <div class="pf-t">Link do cardápio</div>
       <div class="pf-r"><span style="max-width:100%;word-break:break-all;font-size:12px;">${_esc(LINK_CARDAPIO)}</span></div>
     </div>
@@ -2096,6 +2106,36 @@ function _fichaPrePedidosHtml(f) {
       <button class="prim" onclick="ppCopiarLink()">Copiar link</button>
       <button onclick="ppCompartilharLink()">Enviar</button>
     </div></div>`;
+}
+/* ---- dias sem pedidos: o cardápio público recusa essas datas ---- */
+const _bqBr = s => String(s).split('-').reverse().join('/').slice(0, 5);
+function bloqueiosFuturos() {
+  const h = new Date(); const hoje = h.getFullYear() + '-' + String(h.getMonth() + 1).padStart(2, '0') + '-' + String(h.getDate()).padStart(2, '0');
+  return bloqueios.filter(b => b.fim >= hoje).sort((a, b) => a.inicio.localeCompare(b.inicio));
+}
+async function carregarBloqueios() {
+  const { data, error } = await sbClient.from('agenda_bloqueios').select('*').order('inicio', { ascending: true });
+  if (error) { console.warn('agenda_bloqueios:', error.message); return; }
+  bloqueios = data || [];
+  _fichas.filter(f => f.tipo === 'prepedidos').forEach(f => _fichaRender(f.id));
+}
+async function bloqueioAdicionar() {
+  const ini = document.getElementById('bqIni').value, fim = document.getElementById('bqFim').value || ini;
+  const mot = document.getElementById('bqMot').value.trim();
+  if (!ini) { mostrarAviso('Escolha a data inicial', 'erro'); return; }
+  if (fim < ini) { mostrarAviso('A data final é anterior à inicial', 'erro'); return; }
+  const { error } = await sbClient.from('agenda_bloqueios').insert({ inicio: ini, fim, motivo: mot || null });
+  if (error) { mostrarAviso(/agenda_bloqueios/.test(error.message) ? 'Falta rodar o SQL agenda_bloqueios no Supabase' : 'Não foi possível salvar: ' + error.message, 'erro'); return; }
+  registrarLog('AGENDA', 'Dias bloqueados — ' + `${_bqBr(ini)}${fim !== ini ? ' a ' + _bqBr(fim) : ''}${mot ? ' — ' + mot : ''}`);
+  mostrarAviso('Dias bloqueados');
+  await carregarBloqueios();
+}
+async function bloqueioRemover(id) {
+  const b = bloqueios.find(x => x.id === id); if (!b) return;
+  if (!(await uiConfirm(`${b.inicio === b.fim ? _bqBr(b.inicio) : _bqBr(b.inicio) + ' a ' + _bqBr(b.fim)} voltará a receber pedidos.`, { titulo: 'Remover bloqueio?', ok: 'Remover' }))) return;
+  if (!(await sbDeletar('agenda_bloqueios', id))) return;
+  registrarLog('AGENDA', 'Bloqueio removido — ' + `${_bqBr(b.inicio)}${b.fim !== b.inicio ? ' a ' + _bqBr(b.fim) : ''}`);
+  await carregarBloqueios();
 }
 async function ppCopiarLink() {
   try { await navigator.clipboard.writeText(LINK_CARDAPIO); mostrarAviso('Link copiado'); }
