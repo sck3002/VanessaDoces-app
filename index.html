@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Doces Finos">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <!-- Fonts & Libs -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
@@ -84,10 +84,8 @@ select{cursor:pointer;}
 .btn:active{transform:translateY(0);}
 .btn-rosa{background:var(--brand);color:white;}
 .btn-verde{background:#16a34a;color:white;}
-.btn-laranja{background:#ea580c;color:white;}
 .btn-vermelho{background:#dc2626;color:white;}
 .btn-marrom{background:var(--brown);color:white;}
-.btn-azul{background:#2563eb;color:white;}
 .btn-cinza{background:var(--surface);color:var(--text-2);border:1.5px solid var(--border);}
 .btn-cinza:hover{background:var(--bg);}
 .botoes{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;}
@@ -186,9 +184,6 @@ table tr:hover td{background:var(--bg);}
 .mes-card{background:var(--surface);border-radius:var(--radius-md);padding:16px;cursor:pointer;box-shadow:var(--shadow-sm);border:1.5px solid transparent;transition:all .2s;}
 .mes-card:hover{border-color:var(--brand);box-shadow:var(--shadow-md);transform:translateY(-2px);}
 .mes-card h4{color:var(--brand);font-size:13px;font-weight:700;margin-bottom:6px;}
-.agenda-dias-container{padding:12px 0;margin-top:8px;}
-.agenda-dias-titulo{color:var(--brown);margin-bottom:12px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;}
-.agenda-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;}
 .dia-card{background:var(--surface);border-radius:var(--radius-md);padding:14px;cursor:pointer;box-shadow:var(--shadow-sm);border:1.5px solid transparent;transition:all .2s;}
 .dia-card:hover{border-color:var(--brand);transform:translateY(-2px);}
 .dia-card h3{color:var(--brown);font-size:13px;font-weight:700;}
@@ -246,9 +241,6 @@ table tr:hover td{background:var(--bg);}
 .fs-dt{font-size:13px;display:inline-flex;align-items:center;gap:4px;}.fs-dt input{font-size:14px;font-weight:600;border:0;border-bottom:1px solid var(--brand);background:transparent;padding:2px 2px;min-height:28px;color:var(--text);}
 .fs-end2{font-size:12px;color:var(--text-2);margin:1px 0 0 19px;line-height:1.3;}
 .fs-end{display:block;font-size:12.5px;color:var(--text-2);margin-top:3px;text-decoration:none;line-height:1.3;}
-.fs-chips{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;}
-.fs-chips.um{grid-template-columns:1fr;}
-.fs-chip{display:block;padding:7px 10px;border:1px solid var(--divider);border-radius:10px;font-size:12px;color:var(--text-1);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--surface);}
 .fs-obs{font-size:11.5px;color:var(--text-3);margin-top:6px;font-style:italic;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .ficha-lista{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
 .fg-cab,.fg-row{display:grid;grid-template-columns:1fr 46px 42px 56px 22px;gap:5px;align-items:center;padding:0 14px;}
@@ -266,7 +258,6 @@ table tr:hover td{background:var(--bg);}
 .fg-add{border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:12px;font-size:11px;font-weight:600;padding:2px 9px;margin-left:8px;text-transform:none;cursor:pointer;font-family:inherit;}
 .ficha-rod{flex:none;border-top:1px solid var(--divider);padding:8px 14px 10px;background:#fff;}
 .fr-mini{font-size:11px;color:var(--text-3);}
-.fr-tot{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px;}
 .fr-tot4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 8px;align-items:end;}
 .fr-tot4 small{display:block;font-size:10.5px;color:var(--text-3);text-transform:uppercase;font-weight:600;}
 .fr-tot4 b{font-size:15px;display:block;line-height:30px;}
@@ -275,9 +266,6 @@ table tr:hover td{background:var(--bg);}
 .ficha input.fr-in.fr-in{width:100%;min-height:30px !important;height:30px;padding:2px 4px !important;font-size:14px !important;font-weight:600;text-align:right;border:0 !important;border-bottom:1.5px solid #cfd4da !important;border-radius:0 !important;background:transparent !important;font-family:inherit;color:var(--text-1);}
 .ficha input.fr-in.fr-in:focus{border-bottom-color:var(--brand) !important;outline:none;}
 .ficha input.fr-in.fg-q{height:26px;min-height:26px !important;text-align:center;background:var(--bg) !important;border-radius:6px !important;border-bottom:0 !important;padding:0 2px !important;font-size:13px !important;}
-.fr-tot small{display:block;font-size:10.5px;color:var(--text-3);text-transform:uppercase;font-weight:600;}
-.fr-tot b{font-size:15px;}
-.fr-tot .fr-aberto b{color:#b45309;}.fr-tot .fr-ok b{color:#15803d;}
 .fr-acoes{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;}
 .fr-acoes button,.fr-acoes a{padding:8px 4px;border:1px solid var(--divider);background:var(--surface);border-radius:10px;font-size:12px;color:var(--text-1);display:flex;flex-direction:row;justify-content:center;align-items:center;gap:6px;text-decoration:none;font-family:inherit;cursor:pointer;}
 .fr-acoes span{font-size:16px;line-height:1;}
@@ -286,7 +274,6 @@ table tr:hover td{background:var(--bg);}
 .kpis div{text-align:center;padding:6px 2px;background:var(--bg);border-radius:8px;min-width:0;}
 .kpis small{display:block;font-size:10px;color:var(--text-3);}
 .kpis b{font-size:13px;white-space:nowrap;}
-.fh-cab{flex:none;font-size:10.5px;font-weight:700;color:var(--text-3);text-transform:uppercase;background:var(--bg);padding:5px 14px;}
 .fh-row{display:grid;grid-template-columns:58px 1fr auto 10px;gap:8px;align-items:center;padding:0 14px;min-height:44px;border-bottom:1px solid var(--divider);font-size:12.5px;cursor:pointer;}
 .fh-row .fh-r{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-2);}
 .fh-row .fh-t{font-weight:700;}
@@ -308,14 +295,6 @@ table tr:hover td{background:var(--bg);}
 .ficha .tabela-premium{width:100%;border-collapse:collapse;}
 .ficha .tabela-premium th{position:sticky;top:0;background:var(--bg);padding:6px 8px;font-size:10.5px;}
 .ficha .tabela-premium td{padding:7px 8px;font-size:12.5px;}
-.lista-mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
-
-/* ━━━ DETALHE PEDIDO ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-.detalhe-secao{background:var(--surface);border-radius:var(--radius-md);padding:14px 16px;margin-bottom:10px;box-shadow:var(--shadow-sm);}
-.detalhe-secao-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
-.detalhe-label{font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.6px;}
-.detalhe-item-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--divider);font-size:13px;}
-.detalhe-item-row:last-child{border-bottom:none;}
 
 /* ━━━ BADGES ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 .badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.3px;}
@@ -323,25 +302,17 @@ table tr:hover td{background:var(--bg);}
 .badge-pago{background:#dcfce7;color:#14532d;}
 .badge-cancelado{background:#fee2e2;color:#7f1d1d;}
 
-/* ━━━ BOTÕES DE AÇÃO ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-.pedido-acoes{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;}
-.btn-acao{display:inline-block;padding:4px 12px;border-radius:20px;font-size:10px;font-weight:700;border:none;cursor:pointer;white-space:nowrap;line-height:1.8;transition:all .15s;}
-.btn-acao:hover{opacity:.85;transform:translateY(-1px);}
-.btn-acao-azul{background:#dbeafe;color:#1e40af;}
-.btn-acao-marrom{background:#fef3c7;color:#92400e;}
-.btn-acao-vermelho{background:#fee2e2;color:#dc2626;}
-
 /* ━━━ LISTA PEDIDOS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-.pedido-item,.produto-item,.insumo-item{
+.pedido-item,.insumo-item{
   background:var(--surface);border-radius:var(--radius-md);padding:12px 14px;
   margin-bottom:8px;box-shadow:var(--shadow-sm);
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   border:1.5px solid transparent;transition:border-color .15s;
 }
 .pedido-item:hover{border-color:var(--brand-mid);}
-.pedido-info,.produto-info,.insumo-info{flex:1;min-width:0;}
-.pedido-info strong,.produto-info strong,.insumo-info strong{color:var(--text-1);font-size:13px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.pedido-info span,.produto-info span,.insumo-info span{display:block;color:var(--text-2);font-size:11px;line-height:1.5;margin-top:1px;}
+.pedido-info,.insumo-info{flex:1;min-width:0;}
+.pedido-info strong,.insumo-info strong{color:var(--text-1);font-size:13px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pedido-info span,.insumo-info span{display:block;color:var(--text-2);font-size:11px;line-height:1.5;margin-top:1px;}
 
 /* ━━━ FILTROS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 .filtros{display:flex;gap:8px;margin-bottom:16px;flex-direction:column;}
@@ -362,8 +333,6 @@ table tr:hover td{background:var(--bg);}
 .massa-saldo-pos{color:#ea580c;font-weight:700;}
 .dia-log-row{background:var(--surface);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow-sm);border-left:3px solid var(--border);}
 .dia-log-row.lancado{border-left:3px solid #16a34a;}
-.receita-linha{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--divider);font-size:12px;}
-.receita-linha span{flex:1;color:var(--brown);font-weight:600;}
 .massa-periodo-form{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
 .massa-periodo-inputs{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
 .massa-date-input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-size:14px;box-sizing:border-box;background:var(--surface);transition:border-color .15s;outline:none;}
@@ -406,14 +375,9 @@ table tr:hover td{background:var(--bg);}
 .card-premium span{font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.5px;font-weight:600;display:block;margin-bottom:6px;}
 .card-premium .valor-destaque{font-size:20px;font-weight:700;margin-bottom:2px;color:var(--text-1);}
 .card-premium .sub-legenda{font-size:11px;color:var(--text-3);}
-.txt-ouro{color:var(--brown);}
 .txt-verde{color:#16a34a;}
 .txt-vermelho{color:#dc2626;}
 .txt-azul{color:#2563eb;}
-.dash-layout-corpo-trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;}
-.section-titulo-interna{font-size:10px;color:var(--text-3);margin-bottom:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--divider);padding-bottom:8px;}
-.container-grafico{height:260px;display:flex;align-items:flex-end;justify-content:space-between;padding:20px 10px 10px;background:var(--surface);border-radius:var(--radius-md);border:1.5px solid var(--divider);position:relative;box-shadow:var(--shadow-sm);}
-.tabela-premium-wrapper{background:var(--surface);border-radius:var(--radius-md);overflow:hidden;height:260px;overflow-y:auto;box-shadow:var(--shadow-sm);}
 .tabela-premium{width:100%;border-collapse:collapse;margin-top:0;font-size:12px;text-align:left;}
 .tabela-premium th{background:var(--bg);color:var(--text-3);padding:8px 12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:2;}
 .tabela-premium td{padding:10px 12px;border-bottom:1px solid var(--divider);color:var(--text-1);font-size:12px;}
@@ -423,19 +387,7 @@ table tr:hover td{background:var(--bg);}
 .ranking-pos{width:22px;height:22px;background:var(--brand-light);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--brand);}
 .ranking-nome{flex:1;margin-left:10px;color:var(--text-1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;}
 .ranking-qtd{font-weight:700;color:var(--brown);}
-
-/* ━━━ RELATÓRIO ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
-.relatorio-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;}
-.relatorio-col{background:var(--surface);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-sm);}
-.relatorio-col-titulo{font-size:11px;font-weight:700;color:white;text-transform:uppercase;letter-spacing:.5px;padding:10px 14px;}
-.relatorio-col table{margin-top:0;}
-.relatorio-rodape{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px;}
-.relatorio-total{background:var(--surface);border-radius:var(--radius-md);padding:14px;text-align:center;box-shadow:var(--shadow-sm);}
-.relatorio-total span{display:block;font-size:10px;color:var(--text-3);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px;font-weight:600;}
-.relatorio-total b{font-size:18px;font-weight:700;}
 @media(max-width:768px){
-  .relatorio-grid{grid-template-columns:1fr;}
-  .relatorio-rodape{grid-template-columns:1fr;}
 }
 
 /* ━━━ PRINT ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
@@ -1477,13 +1429,6 @@ async function registrarLog(acao, descricao) {
   if (error) console.error('Erro ao registrar log:', error.message);
   else { logs.unshift({ ...entrada, dataHora }); renderLogs(); }
 }
-function salvarLS() {
-  sbUpsert('pedidos', pedidos);
-  sbUpsert('produtos', produtos);
-  sbUpsert('insumos', insumos);
-  sbUpsert('clientes', clientes);
-  sbUpsert('tipos_insumos', tiposInsumos);
-}
  
 let pedidos = [], produtos = [], insumos = [], clientes = [], tiposInsumos = [];
 let _ppErro = '';
@@ -1504,30 +1449,6 @@ document.getElementById('dataAtual').innerText =
   new Date().toLocaleDateString('pt-BR');
 
 document.getElementById('dataCompraInsumo').value = _hoje();   /* data local (toISOString usava UTC e virava o dia às 21h) */
- 
-/* ===== BACKUP / RESTAURAÇÃO ===== */
-function exportarBackup() {
-  const dados = { pedidos, produtos, insumos, tiposInsumos, tabelasPreco };
-  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dados));
-  const a = document.createElement('a'); a.setAttribute("href", dataStr);
-  a.setAttribute("download", `backup_vanessa_doces_${new Date().toISOString().slice(0,10)}.json`);
-  document.body.appendChild(a); a.click(); a.remove();
-}
-function importarBackup(input) {
-  const file = input.files[0]; if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const dados = JSON.parse(e.target.result);
-      if (dados.pedidos && dados.produtos && dados.insumos) {
-        pedidos = dados.pedidos; produtos = dados.produtos; insumos = dados.insumos;
-        tiposInsumos = dados.tiposInsumos || [];
-        salvarLS(); atualizarTodasAsTelas(); alert("Backup restaurado!");
-      } else { alert("Arquivo inválido."); }
-    } catch { alert("Erro ao ler o arquivo."); }
-  };
-  reader.readAsText(file);
-}
  
 /* ===== CARREGAR SISTEMA ===== */
 async function carregarSistema() {
@@ -1935,7 +1856,7 @@ async function fichaPagamento(fid) {              /* lança um valor recebido ou
     if (isNaN(v) || v <= 0) { mostrarAviso('Informe um valor válido', 'erro'); return; }
     novaEntrada = Math.round(((p.entrada || 0) + v) * 100) / 100;
   }
-  return _pagamentoGravar(idx, Math.min(novaEntrada, Math.max(p.total || 0, novaEntrada)), novaEntrada >= (p.total || 0) ? 'Pedido quitado' : 'Pagamento lançado');
+  return _pagamentoGravar(idx, novaEntrada, novaEntrada >= (p.total || 0) ? 'Pedido quitado' : 'Pagamento lançado');
 }
 async function _pagamentoGravar(idx, entrada, msg) {
   const novo = JSON.parse(JSON.stringify(pedidos[idx])); novo.entrada = entrada; _recalcPedido(novo);
@@ -2044,7 +1965,6 @@ function _endPedido(p) {
   const r = _clienteRegistro({ tel: p.telefone, nome: p.cliente });
   return (r && r.end) || '';
 }
-
 
 
 /* ===== PRÉ-PEDIDOS (link do cardápio) ===== */
@@ -2736,8 +2656,8 @@ function buscarClientePorNome() {
 
   lista.innerHTML = encontrados.map(c => `
     <div class="autocomplete-item" onclick="selecionarClientePorTelefone('${c.id}')">
-      <strong>${c.nome}</strong>
-      <span>${c.tel||''} — ${c.end||''}</span>
+      <strong>${_esc(c.nome)}</strong>
+      <span>${_esc(c.tel||'')} — ${_esc(c.end||'')}</span>
     </div>`).join('');
   lista.style.display = 'block';
 }
@@ -2766,8 +2686,8 @@ function buscarClientePorTelefone() {
  
   lista.innerHTML = encontrados.map(c => `
     <div class="autocomplete-item" onclick="selecionarClientePorTelefone('${c.id}')">
-      <strong>${c.nome}</strong>
-      <span>${c.tel || ''} — ${c.end || ''}</span>
+      <strong>${_esc(c.nome)}</strong>
+      <span>${_esc(c.tel || '')} — ${_esc(c.end || '')}</span>
     </div>
   `).join('');
   lista.style.display = 'block';
@@ -2823,7 +2743,7 @@ function reprecarItensNovoPedido() {              /* mudou a data de entrega: re
   itensPedidoAtual.forEach(it => {
     const pr = produtoDoItem(it); if (!pr) return;
     const novo = precoVigente(pr, data);
-    if (Math.abs(novo - it.valor) > 0.0001) { it.valor = novo; it.total = it.qtd * novo; mudou++; }
+    if (Math.abs(novo - it.valor) > 0.0001) { it.valor = novo; it.total = Math.round(it.qtd * novo * 100) / 100; mudou++; }
   });
   valorTotalAtual = itensPedidoAtual.reduce((a,i) => a + i.total, 0) + 0;
   quantidadeTotalAtual = itensPedidoAtual.reduce((a,i) => a + i.qtd, 0);
@@ -2879,7 +2799,7 @@ function abrirSeletorProdutos(selectId) {
     const lista = grupos[cat]; if (!lista.length) return '';
     return `<div class="picker-secao">${cat}</div>` + lista.map(p => `
       <div class="picker-item ${String(p.id)===selecionado?'picker-item-ativo':''}" onclick="escolherProduto(${p.id})">
-        <span class="picker-item-nome">${p.nome}</span>
+        <span class="picker-item-nome">${_esc(p.nome)}</span>
         <span class="picker-item-preco">${precoVigente(p, selectId === 'produto' ? _dataPedidoNovo() : _dataPedidoEdicao()).toFixed(2).replace('.',',')}</span>
       </div>`).join('');
   }).join('');
@@ -2921,7 +2841,8 @@ function adicionarItem() {
   const qtd = parseInt(document.getElementById('quantidade').value);
   const valor = parseFloat(document.getElementById('valor').value);
   if(!qtd || qtd <= 0){ alert('Informe a quantidade.'); return; }
-  const total = qtd * valor;
+  if(isNaN(valor) || valor < 0){ alert('Informe o valor unitário.'); return; }
+  const total = Math.round(qtd * valor * 100) / 100;
   itensPedidoAtual.push({produto, produto_id: _pr.id, qtd, valor, total});
   quantidadeTotalAtual += qtd; valorTotalAtual += total; totalItensAtual = itensPedidoAtual.length;
   atualizarResumoAtual(); renderItensTabela();
@@ -2929,7 +2850,7 @@ function adicionarItem() {
 }
 function renderItensTabela() {
   document.querySelector('#tabelaItens tbody').innerHTML = itensPedidoAtual.map((item, idx)=>`
-    <tr><td>${item.produto}</td><td>${item.qtd} un</td><td>R$ ${item.valor.toFixed(2)}</td><td>R$ ${item.total.toFixed(2)}</td>
+    <tr><td>${_esc(item.produto)}</td><td>${item.qtd} un</td><td>R$ ${item.valor.toFixed(2)}</td><td>R$ ${item.total.toFixed(2)}</td>
     <td><button class="btn btn-vermelho" style="padding:6px 12px;" onclick="removerItemAtual(${idx})">Excluir</button></td></tr>
   `).join('');
 }
@@ -2974,7 +2895,7 @@ async function _finalizarPedido() {
   if(telefone === ''){ alert('Informe o telefone.'); return; }
   if(dataEntrega === ''){ alert('Informe a data de entrega.'); return; }
   if(itensPedidoAtual.length === 0){ alert('Adicione pelo menos um item.'); return; }
-  const totalFinal = itensPedidoAtual.reduce((s,i)=>s+i.total,0) + taxa;
+  const totalFinal = Math.round((itensPedidoAtual.reduce((s,i)=>s+i.total,0) + taxa) * 100) / 100;
   const statusPedido = (totalFinal - entrada > 0) ? 'pendente' : 'pago';
   const novoPedido = { id: Date.now(), cliente, telefone, data: dataEntrega, endereco, obs: observacoes, itens: [...itensPedidoAtual], status: statusPedido, entrada, total: totalFinal, taxaEntrega: taxa };
   const btn = document.getElementById('btnSalvarPedido');
@@ -2984,7 +2905,7 @@ async function _finalizarPedido() {
   pedidos.push(novoPedido);
   registrarLog('PEDIDO', `Pedido lançado — Cliente: ${cliente} | Entrega: ${dataEntrega} | Total: R$ ${totalFinal.toFixed(2)}`);
   const telefoneLimpo = telefone.replace(/\D/g,'');
-  const clienteExiste = clientes.find(c => (c.tel||'').toString().replace(/\D/g,'') === telefoneLimpo || (c.id||'').toString().replace(/\D/g,'') === telefoneLimpo);
+  const clienteExiste = clientes.find(c => (c.tel||'').toString().replace(/\D/g,'') === telefoneLimpo || (c.id||'').toString().replace(/\D/g,'') === telefoneLimpo || _mesmoTel(c.tel, telefoneLimpo) || _mesmoTel(c.id, telefoneLimpo));
   if (!clienteExiste && telefoneLimpo) {
     const novoCliente = { id: telefoneLimpo, nome: cliente, tel: telefoneLimpo, end: _endSemRef(endereco), ref: _refDoEnd(endereco), obs: '', codigo: _proxCodigo(clientes) };
     if (await sbUpsert('clientes', [novoCliente])) {
@@ -3057,7 +2978,7 @@ async function gerarContrato(modo) {
 
   const linhasItens = p.itens.map(i=>`
     <tr>
-      <td style="padding:6px 10px;border:1px solid #ccc;">${i.produto}</td>
+      <td style="padding:6px 10px;border:1px solid #ccc;">${_esc(i.produto)}</td>
       <td style="padding:6px 10px;border:1px solid #ccc;text-align:center;">${i.qtd}</td>
       <td style="padding:6px 10px;border:1px solid #ccc;text-align:right;">R$ ${(i.valor||0).toFixed(2).replace('.',',')}</td>
       <td style="padding:6px 10px;border:1px solid #ccc;text-align:right;">R$ ${(i.total||0).toFixed(2).replace('.',',')}</td>
@@ -3072,7 +2993,7 @@ async function gerarContrato(modo) {
     </tr>` : '';
 
   const html = `<!DOCTYPE html><html lang="pt-br"><head><meta charset="UTF-8">
-  <title>Contrato - ${p.cliente}</title>
+  <title>Contrato - ${_esc(p.cliente)}</title>
   <style>
     *{margin:0;padding:0;box-sizing:border-box;}
     body{font-family:'Times New Roman',serif;font-size:12pt;color:#000;padding:30px 50px;}
@@ -3096,9 +3017,9 @@ async function gerarContrato(modo) {
   <h1>CONTRATO DE PRESTAÇÃO DE SERVIÇOS</h1>
 
   <h2>1. DA IDENTIFICAÇÃO DAS PARTES</h2>
-  <p>Pelo presente contrato de prestação de serviços, firmado entre <b>${p.cliente}</b>, C.P.F ${cpf},
-  endereço ${_endPedido(p)||'—'}, telefone ${p.telefone||'—'}, doravante denominada <b>CONTRATANTE</b>,
-  e <b>${meuCadastro.nome}</b>, C.P.F. ${meuCadastro.cpf}, telefone ${meuCadastro.telefone||'—'} doravante denominada
+  <p>Pelo presente contrato de prestação de serviços, firmado entre <b>${_esc(p.cliente)}</b>, C.P.F ${_esc(cpf)},
+  endereço ${_esc(_endPedido(p)||'—')}, telefone ${_esc(p.telefone||'—')}, doravante denominada <b>CONTRATANTE</b>,
+  e <b>${_esc(meuCadastro.nome)}</b>, C.P.F. ${_esc(meuCadastro.cpf)}, telefone ${_esc(meuCadastro.telefone||'—')} doravante denominada
   <b>CONTRATADA</b>, as partes identificadas acima têm entre si justos e acertados os termos que reger-se-ão
   pelas cláusulas seguintes.</p>
 
@@ -3385,7 +3306,7 @@ function renderPedidos() {
     const unTotal = Math.round(itens.reduce((s,i)=>s+(i.qtd||0),0));
     return `<div class="pedido-item" onclick="abrirDetalhePedido(${p.id})" style="cursor:pointer;">
       <div class="pedido-info">
-        <strong>${cliente}</strong>
+        <strong>${_esc(cliente)}</strong>
         <span>${formatarData(p.data)} · ${unTotal} un${saldo>0?` · saldo ${fmtBRL(saldo)}`:''}</span>
       </div>
       <div class="pedido-lado">
@@ -3427,9 +3348,9 @@ function compartilharPedido() {
   ].join('\n').replace(/\n{3,}/g, '\n\n').trim();
 
   if (navigator.share) {
-    navigator.share({ title: 'Pedido — ' + p.cliente, text: texto });
+    navigator.share({ title: 'Pedido — ' + p.cliente, text: texto }).catch(() => {});
   } else {
-    navigator.clipboard.writeText(texto).then(() => alert('Pedido copiado para a área de transferência!'));
+    navigator.clipboard.writeText(texto).then(() => alert('Pedido copiado para a área de transferência!')).catch(() => mostrarAviso('Não foi possível copiar o pedido', 'erro'));
   }
 }
  
@@ -3727,16 +3648,16 @@ function abrirA4(data, pedidosDia) {
     const totalStr = `${totalPedido} doces${bc>0?` e ${Math.round(bc)} bem casados`:''}`;
     colunas[index%3] += `
       <div class="print-pedido-box">
-        <div class="print-pedido-header">${p.cliente.toUpperCase()}</div>
+        <div class="print-pedido-header">${_esc((p.cliente||'').toUpperCase())}</div>
         <div class="print-pedido-body">
           <table class="print-pedido-table">
             <thead><tr><th>Qtd</th><th>Produto</th></tr></thead>
-            <tbody>${p.itens.map(i=>`<tr><td>${Math.round(i.qtd)}</td><td>${i.produto}</td></tr>`).join('')}</tbody>
+            <tbody>${p.itens.map(i=>`<tr><td>${Math.round(i.qtd)}</td><td>${_esc(i.produto)}</td></tr>`).join('')}</tbody>
           </table>
           <div style="margin-top:6px;font-weight:bold;font-size:10px;border-top:1px dashed #ccc;padding-top:4px;">
             Total: ${totalStr}
           </div>
-          ${p.obs?`<div style="margin-top:4px;font-style:italic;color:#666;font-size:9px;"><b>Obs:</b> ${p.obs}</div>`:''}
+          ${p.obs?`<div style="margin-top:4px;font-style:italic;color:#666;font-size:9px;"><b>Obs:</b> ${_esc(p.obs)}</div>`:''}
         </div>
       </div>`;
   });
@@ -3856,9 +3777,9 @@ function abrirA4(data, pedidosDia) {
       const saldo = (p.total||0) - (p.entrada||0);
       return `
         <div class="card-entrega">
-          <div class="card-nome">${p.cliente}</div>
-          <div><b>Endereço:</b> ${clienteCadastro.end||'-'}</div>
-          <div style="margin-top:4px;"><b>Telefone:</b> ${clienteCadastro.tel||p.telefone||'-'}</div>
+          <div class="card-nome">${_esc(p.cliente)}</div>
+          <div><b>Endereço:</b> ${_esc(_endPedido(p)||clienteCadastro.end||'-')}</div>
+          <div style="margin-top:4px;"><b>Telefone:</b> ${_esc(clienteCadastro.tel||p.telefone||'-')}</div>
           <div class="card-saldo">Saldo a Receber: R$ ${saldo.toFixed(2).replace('.',',')}</div>
         </div>`;
     }).join('')}
@@ -3894,7 +3815,7 @@ function renderTiposInsumos() {
   if (tiposInsumos.length === 0) { cont.innerHTML = '<p style="color:#aaa;font-size:12px;text-align:center;">Nenhum tipo cadastrado.</p>'; return; }
   cont.innerHTML = tiposInsumos.map(t => `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:#fff5f0;border-radius:8px;margin-bottom:5px;font-size:13px;">
-      <span><b style="color:#8a5a34;">${t.nome}</b> <span style="color:#aaa;">(${t.unidade}${(t.fator&&t.fator!=1)?' · rende '+t.fator+' '+(t.unidade_uso||''):''})</span>${t.mao_de_obra?' <span style="color:#d94d7d;font-size:11px;">👷 mão de obra</span>':''}</span>
+      <span><b style="color:#8a5a34;">${_esc(t.nome)}</b> <span style="color:#aaa;">(${_esc(t.unidade)}${(t.fator&&t.fator!=1)?' · rende '+t.fator+' '+_esc(t.unidade_uso||''):''})</span>${t.mao_de_obra?' <span style="color:#d94d7d;font-size:11px;">👷 mão de obra</span>':''}</span>
       <span><button class="btn btn-cinza" style="padding:3px 8px;font-size:11px;" onclick="editarTipoInsumo(${t.id})">✏️</button> <button class="btn btn-vermelho" style="padding:3px 8px;font-size:11px;" onclick="excluirTipoInsumo(${t.id})">✕</button></span>
     </div>`).join('');
 }
@@ -3918,7 +3839,7 @@ function filtrarTiposInsumo() {
   if (filtrados.length === 0) { lista.style.display = 'none'; return; }
   lista.innerHTML = filtrados.map(t => `
     <div class="autocomplete-item" onclick="selecionarTipoInsumo(${t.id})">
-      <strong>${t.nome}</strong> <span>(${t.unidade})</span>
+      <strong>${_esc(t.nome)}</strong> <span>(${_esc(t.unidade)})</span>
     </div>`).join('');
   lista.style.display = 'block';
 }
@@ -4090,7 +4011,7 @@ function renderLoteCompra() {
   else {
     const total = _loteCompra.reduce((a,x) => a + x.estoque * x.preco, 0);
     el.innerHTML = `<div class="lote"><div class="lote-titulo">Itens desta compra</div>
-      ${_loteCompra.map((x,i) => `<div class="lote-item"><span class="n">${x.nome}</span><span class="q">${x.estoque} × ${x.preco.toFixed(2).replace('.',',')}</span><b>${_brl(x.estoque*x.preco)}</b><button onclick="removerDoLote(${i})" aria-label="Remover">✕</button></div>`).join('')}
+      ${_loteCompra.map((x,i) => `<div class="lote-item"><span class="n">${_esc(x.nome)}</span><span class="q">${x.estoque} × ${x.preco.toFixed(2).replace('.',',')}</span><b>${_brl(x.estoque*x.preco)}</b><button onclick="removerDoLote(${i})" aria-label="Remover">✕</button></div>`).join('')}
       <div class="lote-total"><span>Total da compra</span><b>${_brl(total)}</b></div></div>`;
   }
   atualizarRotuloRegistrar();
@@ -4167,8 +4088,8 @@ function renderInsumos() {
   document.getElementById('listaInsumos').innerHTML = filtrados.map(i => `
     <div class="insumo-item${_insumoDestaque.includes(i.id)?' insumo-novo':''}">
       <div class="insumo-info">
-        <strong>${i.nome}${_insumoDestaque.includes(i.id)?' <span class="tag-novo">✓ lançado agora</span>':''}</strong>
-        <span>📅 ${formatarData(i.data||_hoje())} &nbsp;|&nbsp; Qtde: ${i.estoque||0} (${i.unidade||'?'}) &nbsp;|&nbsp; Unit: R$ ${(i.preco||0).toFixed(2)} &nbsp;|&nbsp; <b>Total: R$ ${((i.estoque||0)*(i.preco||0)).toFixed(2)}</b></span>
+        <strong>${_esc(i.nome)}${_insumoDestaque.includes(i.id)?' <span class="tag-novo">✓ lançado agora</span>':''}</strong>
+        <span>📅 ${formatarData(i.data||_hoje())} &nbsp;|&nbsp; Qtde: ${i.estoque||0} (${_esc(i.unidade||'?')}) &nbsp;|&nbsp; Unit: R$ ${(i.preco||0).toFixed(2)} &nbsp;|&nbsp; <b>Total: R$ ${((i.estoque||0)*(i.preco||0)).toFixed(2)}</b></span>
       </div>
       <button class="btn-cartao ${i.cartao?'on':'off'}" onclick="alternarCartao(${i.id})" aria-label="${i.cartao?'Pago no cartão (tocar para desmarcar)':'Não é cartão (tocar para marcar)'}">💳</button>
       <button class="btn btn-vermelho" style="padding:6px 12px;" onclick="excluirInsumo(${i.id})">🗑</button>
@@ -4188,7 +4109,7 @@ function renderInsumos() {
     let html = '';
     Object.entries(gastosPorNome).forEach(([nome, dados]) => {
       html += `<div style="margin-bottom:8px;padding:8px;background:white;border-radius:8px;border:1px solid #f5c5a3;">
-        <b style="color:#8a5a34;">${nome}</b><br>
+        <b style="color:#8a5a34;">${_esc(nome)}</b><br>
         <span style="color:#666;">Compras registradas: <b>${dados.ocorrencias}</b> &nbsp;|&nbsp; Qtde total: <b>${dados.qtd.toFixed(2)}</b> &nbsp;|&nbsp; Gasto total: <b style="color:#d94d7d;">R$ ${dados.total.toFixed(2)}</b></span>
       </div>`;
     });
@@ -4241,44 +4162,6 @@ async function editarTipoInsumo(id) {
   t.fator = fator; t.unidade_uso = u.trim(); t.mao_de_obra = mo === true;
   sbUpsert('tipos_insumos', [t]); renderTiposInsumos(); atualizarDashboard();
 }
-function popularSelectIngredientes() {
-  const sel = document.getElementById('ingInsumoSelect'); if (!sel) return;
-  sel.innerHTML = tiposInsumos.filter(t => !t.mao_de_obra).slice().sort((a,b)=>a.nome.localeCompare(b.nome))
-    .map(t => `<option value="${t.id}">${t.nome} (${t.unidade_uso || t.unidade})</option>`).join('');
-}
-function renderIngredientesLinhas(prodId) {
-  const p = produtos.find(x => x.id === prodId); if (!p) return;
-  const ing = p.ingredientes || [];
-  const div = document.getElementById('ingredientesLinhas');
-  if (!ing.length) { div.innerHTML = '<p style="color:#aaa;font-size:12px;">Nenhum ingrediente informado.</p>'; return; }
-  let total = 0;
-  const linhas = ing.map((r, i) => {
-    const t = _tipoInsumo(r.nome);
-    const custo = r.qtd * _precoUsoInsumo(r.nome); total += custo;
-    return `<div class="receita-linha"><span>🧾 ${r.nome}</span><span style="color:#666;font-size:12px;">${r.qtd} ${(t && (t.unidade_uso || t.unidade)) || ''} · R$ ${custo.toFixed(2)}</span><button class="btn btn-vermelho" style="padding:2px 8px;font-size:11px;" onclick="removerIngrediente(${prodId},${i})">✕</button></div>`;
-  }).join('');
-  div.innerHTML = linhas + `<div style="text-align:right;font-size:12px;margin-top:6px;"><b>Custo por 100 un: R$ ${total.toFixed(2)}</b></div>`;
-}
-function adicionarIngrediente() {
-  const prodId = parseInt(document.getElementById('receitaProdutoId').value);
-  const tipoId = parseInt(document.getElementById('ingInsumoSelect').value);
-  const qtd = parseFloat((document.getElementById('ingQtd').value||'').replace(',','.'));
-  if (!tipoId || isNaN(qtd) || qtd <= 0) { alert('Selecione o insumo e informe a quantidade.'); return; }
-  const t = tiposInsumos.find(x => x.id === tipoId); if (!t) return;
-  const p = produtos.find(x => x.id === prodId); if (!p) return;
-  if (!p.ingredientes) p.ingredientes = [];
-  if (p.ingredientes.some(r => _nm(r.nome) === _nm(t.nome))) { alert('Este insumo já está na receita.'); return; }
-  p.ingredientes.push({ nome: t.nome, qtd });
-  sbUpsert('produtos', [p]);
-  document.getElementById('ingQtd').value = '';
-  renderIngredientesLinhas(prodId);
-}
-function removerIngrediente(prodId, idx) {
-  const p = produtos.find(x => x.id === prodId); if (!p) return;
-  p.ingredientes.splice(idx, 1);
-  sbUpsert('produtos', [p]);
-  renderIngredientesLinhas(prodId);
-}
 let margemOrdem = { campo: 'resultado', dir: 'desc' };
 function ordenarMargem(campo) {
   if (margemOrdem.campo === campo) margemOrdem.dir = margemOrdem.dir === 'asc' ? 'desc' : 'asc';
@@ -4321,9 +4204,9 @@ function atualizarMargemProdutos(pedidosFiltrados, insumosFiltrados, volumeDoces
   const cor = n => n >= 0 ? 'txt-verde' : 'txt-vermelho';
   const pct = (res, rec) => (rec ? (res/rec*100).toFixed(1).replace('.', ',') : '0,0') + '%';
   const linha = x => {
-    if (x.custo === null) return `<tr><td><b>${x.nome}</b></td><td>${Math.round(x.qtd)}</td><td>${n0(x.receita)}</td><td>—</td><td>—</td><td>—</td></tr>`;
+    if (x.custo === null) return `<tr><td><b>${_esc(x.nome)}</b></td><td>${Math.round(x.qtd)}</td><td>${n0(x.receita)}</td><td>—</td><td>—</td><td>—</td></tr>`;
     const res = x.receita - x.custo;
-    return `<tr><td><b>${x.nome}</b></td><td>${Math.round(x.qtd)}</td><td>${n0(x.receita)}</td><td>${n0(x.custo)}</td><td class="${cor(res)}">${n0(res)}</td><td class="${cor(res)}"><b>${pct(res, x.receita)}</b></td></tr>`;
+    return `<tr><td><b>${_esc(x.nome)}</b></td><td>${Math.round(x.qtd)}</td><td>${n0(x.receita)}</td><td>${n0(x.custo)}</td><td class="${cor(res)}">${n0(res)}</td><td class="${cor(res)}"><b>${pct(res, x.receita)}</b></td></tr>`;
   };
   const _dm = document.getElementById('daMargem');
   if (_dm) { const _c = com.filter(x => x.receita > 0).sort((a,b) => (b.receita-b.custo)/b.receita - (a.receita-a.custo)/a.receita)[0]; _dm.textContent = _c ? `Maior: ${_c.nome} · ${((_c.receita-_c.custo)/_c.receita*100).toFixed(1).replace('.',',')}%` : 'Sem vendas com receita'; }
@@ -4335,34 +4218,7 @@ function atualizarMargemProdutos(pedidosFiltrados, insumosFiltrados, volumeDoces
   document.querySelectorAll('.tabela-margem th[data-c]').forEach(th => { th.textContent = th.dataset.l + (th.dataset.c === margemOrdem.campo ? (margemOrdem.dir === 'asc' ? ' ▲' : ' ▼') : ''); });
 }
 
-/* ===== PRODUTOS ===== */
-
-function salvarProduto() {
-  const nome      = document.getElementById('nomeProduto').value.trim();
-  const preco     = parseFloat((document.getElementById('precoProduto').value||'').replace(',','.'));
-  const categoria = document.getElementById('categoriaProduto').value || 'Simples';
-  if (!nome || isNaN(preco)) { alert('Preencha nome e preço.'); return; }
-  const novo = { id: Date.now(), nome, preco, categoria };
-  produtos.push(novo);
-  sbUpsert('produtos', [novo]);
-  registrarLog('PRODUTO', `Produto cadastrado — ${nome} | R$ ${preco.toFixed(2)} | ${categoria}`);
-  renderProdutos();
-  popularSelectProduto();
-  document.getElementById('nomeProduto').value      = '';
-  document.getElementById('precoProduto').value     = '';
-  document.getElementById('categoriaProduto').value = 'Simples';
-  alert(`✅ Produto "${nome}" cadastrado!`);
-}
-
-
-/* ===== LISTAR PRODUTOS ===== */
-const COR_CAT = {
-  'Simples' : 'background:#d4edda;color:#155724',
-  'Bombom'  : 'background:#cce5ff;color:#004085',
-  'Copinho' : 'background:#f8d7da;color:#721c24',
-  'Especial': 'background:#fff3cd;color:#856404',
-  'Avulso'  : 'background:#e2e3e5;color:#383d41'
-};
+/* ===== TABELA DE PREÇOS ===== */
 
 let _tpEditandoId = null, _tpBase = {};
 function renderTabelasPreco() {
@@ -4394,7 +4250,7 @@ function renderTpLista() {
     <div style="font-size:11px;font-weight:700;color:#8a5a34;text-transform:uppercase;margin:12px 0 4px;">${c}</div>` +
     grupos[c].sort((a,b) => (a.nome||'').localeCompare(b.nome||'')).map(p => `
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--divider);">
-      <span style="font-size:13px;flex:1;">${p.nome}</span>
+      <span style="font-size:13px;flex:1;">${_esc(p.nome)}</span>
       <input type="text" inputmode="decimal" id="tp_${p.id}" value="${(_tpBase[p.id]||0).toFixed(2).replace('.',',')}" style="width:80px;text-align:right;">
     </div>`).join('')).join('');
 }
@@ -4449,8 +4305,6 @@ function renderProdutos() {
   el.innerHTML = html || '<p class="vazio">Nenhum produto encontrado.</p>';
 }
 
-/* ===== EXCLUIR PRODUTO ===== */
-
 /* ===== PRODUÇÃO ===== */
 
 function atualizarProducao() {
@@ -4481,7 +4335,7 @@ function atualizarProducao() {
     Object.keys(prod).map(name => `
 
       <tr>
-        <td>${name}</td>
+        <td>${_esc(name)}</td>
         <td>${Math.round(prod[name])} un</td>
         <td>${Math.ceil(prod[name] / 50)} receitas</td>
       </tr>
@@ -4540,17 +4394,17 @@ function atualizarDashboard() {
   let totalEntradas = 0, volumeDoces = 0;
   const contagemSabores = {};
   pedidosFiltrados.forEach(p => {
-    totalEntradas += p.total;
-    p.itens.forEach(i => { volumeDoces += i.qtd; contagemSabores[nomeDoItem(i)] = (contagemSabores[nomeDoItem(i)]||0)+i.qtd; });
+    totalEntradas += (p.total||0);
+    (p.itens||[]).forEach(i => { volumeDoces += (i.qtd||0); contagemSabores[nomeDoItem(i)] = (contagemSabores[nomeDoItem(i)]||0)+(i.qtd||0); });
   });
  
   const gastosPorInsumo = {};
   insumosFiltrados.forEach(i => {
-    const total = i.estoque * i.preco;
+    const total = (i.estoque||0) * (i.preco||0);
     gastosPorInsumo[i.nome] = (gastosPorInsumo[i.nome]||0) + total;
   });
  
-  let totalSaidas = insumosFiltrados.reduce((s,i)=>s+(i.estoque*i.preco),0);
+  let totalSaidas = insumosFiltrados.reduce((s,i)=>s+((i.estoque||0)*(i.preco||0)),0);
   let resultadoLiquido = totalEntradas - totalSaidas;
  
   document.getElementById('kpiTotalEntradas').innerText = 'R$ '+totalEntradas.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -4563,7 +4417,7 @@ function atualizarDashboard() {
   document.getElementById('kpiVolumeDoces').innerText = Math.round(volumeDoces).toLocaleString('pt-BR')+' un';
   document.getElementById('kpiTicketMedio').innerText = 'R$ '+(pedidosFiltrados.length?totalEntradas/pedidosFiltrados.length:0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
   const _qv = {d:[0,0], b:[0,0]};
-  pedidosFiltrados.forEach(p => p.itens.forEach(i => { const g = ehBC(i) ? _qv.b : _qv.d; g[0] += i.qtd||0; g[1] += i.total||0; }));
+  pedidosFiltrados.forEach(p => (p.itens||[]).forEach(i => { const g = ehBC(i) ? _qv.b : _qv.d; g[0] += i.qtd||0; g[1] += i.total||0; }));
   const _f2 = n => 'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
   const _nu = n => Math.round(n).toLocaleString('pt-BR');
   const divMargem = document.getElementById('kpiMargemGeral');
@@ -4583,7 +4437,7 @@ function atualizarDashboard() {
     : rankingGastos.map((item,index)=>`
         <div class="ranking-item">
           <div class="ranking-pos">${index+1}</div>
-          <div class="ranking-nome" title="${item.nome}"><b>${item.nome}</b></div>
+          <div class="ranking-nome" title="${_esc(item.nome)}"><b>${_esc(item.nome)}</b></div>
           <div class="ranking-qtd">R$ ${item.total.toFixed(2)}</div>
         </div>`).join('');
   document.getElementById('daGastos').textContent = rankingGastos.length ? `${rankingGastos[0].nome} · R$ ${Math.round(rankingGastos[0].total).toLocaleString('pt-BR')}` : 'Sem gastos no período';
@@ -4596,7 +4450,7 @@ function atualizarDashboard() {
     : rankingDoces.map((item,index)=>`
         <div class="ranking-item">
           <div class="ranking-pos">${index+1}</div>
-          <div class="ranking-nome" title="${item.nome}"><b>${item.nome}</b></div>
+          <div class="ranking-nome" title="${_esc(item.nome)}"><b>${_esc(item.nome)}</b></div>
           <div class="ranking-qtd">${Math.round(item.qtd)} un</div>
         </div>`).join('');
   document.getElementById('daDoces').textContent = rankingDoces.length ? `${rankingDoces[0].nome} · ${Math.round(rankingDoces[0].qtd).toLocaleString('pt-BR')} un` : 'Sem vendas no período';
@@ -4656,9 +4510,9 @@ function renderLogs() {
   lista.innerHTML = logs.map(l => {
     const cor = cores[l.acao] || '#888';
     return `<div style="display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border-bottom:1px solid #f0f0f0;">
-      <span style="background:${cor};color:white;border-radius:6px;padding:3px 8px;font-size:10px;font-weight:600;white-space:nowrap;flex-shrink:0;">${l.acao}</span>
+      <span style="background:${cor};color:white;border-radius:6px;padding:3px 8px;font-size:10px;font-weight:600;white-space:nowrap;flex-shrink:0;">${_esc(l.acao)}</span>
       <div style="flex:1;min-width:0;">
-        <div style="font-size:13px;color:#333;">${l.descricao}</div>
+        <div style="font-size:13px;color:#333;">${_esc(l.descricao)}</div>
         <div style="font-size:11px;color:#aaa;margin-top:2px;">🕐 ${l.dataHora}</div>
       </div>
     </div>`;
@@ -4709,7 +4563,7 @@ function renderTiposMassa() {
   }
   cont.innerHTML = tiposMassa.map(t => `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 10px;background:#fff5f0;border-radius:8px;margin-bottom:5px;font-size:13px;">
-      <span><b style="color:#8a5a34;">🍫 ${t.nome}</b></span>
+      <span><b style="color:#8a5a34;">🍫 ${_esc(t.nome)}</b></span>
       <button class="btn btn-vermelho" style="padding:3px 8px;font-size:11px;" onclick="excluirTipoMassa(${t.id})">✕</button>
     </div>`).join('');
 }
@@ -4723,7 +4577,6 @@ async function salvarTipoMassa() {
   tiposMassa.push(novo);
   document.getElementById('nomeTipoMassa').value = '';
   renderTiposMassa();
-  popularSelectTipoMassa();
   alert(`✅ Tipo "${nome}" cadastrado com sucesso!`);
 }
 async function excluirTipoMassa(id) {
@@ -4731,63 +4584,6 @@ async function excluirTipoMassa(id) {
   if (!(await sbDeletar('tipos_massa', id))) return;
   tiposMassa = tiposMassa.filter(t=>t.id!==id);
   renderTiposMassa();
-  popularSelectTipoMassa();
-}
-
-/* ===== RECEITA DOS PRODUTOS ===== */
-function popularSelectTipoMassa() {
-  const sel = document.getElementById('receitaTipoSelect');
-  if (!sel) return;
-  sel.innerHTML = tiposMassa.map(t=>`<option value="${t.id}">${t.nome}</option>`).join('');
-}
-function abrirReceita(prodId) {
-  const p = produtos.find(x=>x.id===prodId); if(!p) return;
-  document.getElementById('receitaProdutoId').value   = prodId;
-  document.getElementById('receitaProdutoNome').textContent = p.nome;
-  popularSelectTipoMassa();
-  renderReceitaLinhas(prodId);
-  popularSelectIngredientes(); renderIngredientesLinhas(prodId);
-  document.getElementById('receitaPanel').style.display = 'block';
-  document.getElementById('receitaPanel').scrollIntoView({behavior:'smooth'});
-}
-function fecharReceita() {
-  const p = document.getElementById('receitaPanel');
-  if (p) p.style.display = 'none';
-}
-function renderReceitaLinhas(prodId) {
-  const p   = produtos.find(x=>x.id===prodId); if(!p) return;
-  const rec = p.receita || [];
-  const div = document.getElementById('receitaLinhas');
-  if (!rec.length) { div.innerHTML='<p style="color:#aaa;font-size:12px;">Nenhuma massa configurada.</p>'; return; }
-  div.innerHTML = rec.map((r,i)=>`
-    <div class="receita-linha">
-      <span>🍫 ${r.nome}</span>
-      <span style="color:#666;font-size:12px;">${r.por100} UN / 100 un</span>
-      <button class="btn btn-vermelho" style="padding:2px 8px;font-size:11px;" onclick="removerLinhaReceita(${prodId},${i})">✕</button>
-    </div>`).join('');
-}
-function adicionarLinhaReceita() {
-  const prodId = parseInt(document.getElementById('receitaProdutoId').value);
-  const tipoId = parseInt(document.getElementById('receitaTipoSelect').value);
-  const por100 = parseFloat(document.getElementById('receitaPor100').value);
-  if (!tipoId || isNaN(por100) || por100 <= 0) { alert('Selecione o tipo e informe a quantidade.'); return; }
-  const tipo = tiposMassa.find(t=>t.id===tipoId); if(!tipo) return;
-  const p    = produtos.find(x=>x.id===prodId);   if(!p)    return;
-  if (!p.receita) p.receita = [];
-  if (p.receita.some(r=>r.tipo_id===tipoId)) { alert('Este tipo já está na receita.'); return; }
-  p.receita.push({ tipo_id: tipoId, nome: tipo.nome, por100 });
-  sbUpsert('produtos',[p]);
-  document.getElementById('receitaPor100').value = '';
-  renderReceitaLinhas(prodId);
-  renderProdutos();
-  alert(`✅ ${tipo.nome} (${por100} UN/100) adicionado à receita!`);
-}
-function removerLinhaReceita(prodId, idx) {
-  const p = produtos.find(x=>x.id===prodId); if(!p) return;
-  p.receita.splice(idx,1);
-  sbUpsert('produtos',[p]);
-  renderReceitaLinhas(prodId);
-  renderProdutos();
 }
 
 /* ===== CONTROLE DE MASSAS — AGENDA ===== */
@@ -4799,7 +4595,6 @@ function calcularPrevistoPorMassa(inicio, fim) {
   pedidos.filter(p => p.data >= inicio && p.data <= fim && p.status !== 'cancelado')
     .forEach(ped => {
       (ped.itens||[]).forEach(item => {
-        const nomeLower = _nm(nomeDoItem(item));
         if (ehBC(item)) return;
         totalUnidades += (item.qtd||0);
         const prod = produtoDoItem(item);
@@ -4838,7 +4633,7 @@ function alternarPedidosDoDoce(idx) {
       .sort((a,b) => (a.p.data||'').localeCompare(b.p.data||'') || (a.p.cliente||'').localeCompare(b.p.cliente||'', 'pt-BR'));
     linha.firstElementChild.innerHTML = lista.map(({p,q}) => `
       <div onclick="abrirDetalhePedido(${p.id})" style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 8px 8px 22px;border-bottom:1px solid var(--divider);cursor:pointer;font-size:12px;">
-        <span style="color:#555;"><span style="color:var(--text-3);">${(p.data||'').split('-').reverse().slice(0,2).join('/')}</span> · ${p.cliente}</span>
+        <span style="color:#555;"><span style="color:var(--text-3);">${(p.data||'').split('-').reverse().slice(0,2).join('/')}</span> · ${_esc(p.cliente)}</span>
         <span style="white-space:nowrap;"><b>${Math.round(q)} un</b> <span style="color:var(--text-3);">›</span></span>
       </div>`).join('') || '<div style="padding:8px 22px;color:#aaa;font-size:12px;">Nenhum pedido.</div>';
     linha.dataset.pronto = '1';
@@ -4852,7 +4647,7 @@ function renderMassasAgenda() {
   const div    = document.getElementById('massasResultado');
   if (!inicio || !fim || inicio > fim) { div.innerHTML='<p style="color:#c00;font-size:13px;">Selecione um período válido.</p>'; return; }
 
-  const { massas, totalUnidades, semReceita } = calcularPrevistoPorMassa(inicio, fim);
+  const { massas, semReceita } = calcularPrevistoPorMassa(inicio, fim);
   const realizado = calcularRealizadoPorMassa(inicio, fim);
   const tipos = Object.keys(massas);
 
@@ -4881,7 +4676,7 @@ function renderMassasAgenda() {
 
   /* ── Aviso produtos sem receita ── */
   const avisoSem = semReceita.length
-    ? `<p style="font-size:11px;color:#c07000;margin-top:8px;">⚠️ Sem receita configurada: ${semReceita.join(', ')}</p>` : '';
+    ? `<p style="font-size:11px;color:#c07000;margin-top:8px;">⚠️ Sem receita configurada: ${_esc(semReceita.join(', '))}</p>` : '';
 
   const docesMap = {};
   pedidos.filter(p => p.data >= inicio && p.data <= fim && p.status !== 'cancelado')
@@ -4908,7 +4703,7 @@ function renderMassasAgenda() {
   const cur = new Date(inicio + 'T00:00:00');
   const end = new Date(fim    + 'T00:00:00');
   while (cur <= end) {
-    todasAsDatas.push(cur.toISOString().split('T')[0]);
+    todasAsDatas.push(_dataLocal(cur));
     cur.setDate(cur.getDate() + 1);
   }
 
@@ -4950,7 +4745,7 @@ function renderMassasAgenda() {
     /* Linhas lançadas mesmo sem previsto (dias de produção pura) */
     const linhasProd = !temMassa && lancado ? prod.map(r=>`
       <div class="massa-det-linha">
-        <span class="massa-det-nome">🍫 ${r.nome}</span>
+        <span class="massa-det-nome">🍫 ${_esc(r.nome)}</span>
         <span class="massa-det-valor" style="color:#28a745;">prod <b>${(r.quantidade||0).toFixed(1)}</b></span>
       </div>`).join('') : '';
 

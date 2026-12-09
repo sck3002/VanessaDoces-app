@@ -547,7 +547,6 @@ function desenharCfg() {
   document.getElementById('cfgLista').innerHTML = h;
 }
 var _cfgErro = '';
-function mostrarMsg(t) { var a = document.getElementById('aviso'); a.innerHTML = '<div class="an">' + esc(t) + '</div>'; a.style.display = 'block'; setTimeout(function () { a.style.display = 'none'; }, 1800); }
 document.getElementById('bCfg').onclick = async function () {
   document.getElementById('cfg').style.display = 'flex';
   if (!NATIVO) { document.getElementById('cfgInfo').textContent = 'Versão web'; return; }
