@@ -586,16 +586,13 @@ document.getElementById('cfgLista').addEventListener('click', function (e) {
   } catch (x) {}
   desenharCfg();
 });
-var querCheia = false;
 function emCheia() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
 function entrarCheia() { var el = document.documentElement; try { var f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) { var r = f.call(el); if (r && r.catch) r.catch(function () {}); } } catch (e) {} }
 function sairCheia() { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (e) {} }
 document.getElementById('bTela').onclick = function (e) {
   e.stopPropagation();
-  if (emCheia()) { querCheia = false; sairCheia(); } else { querCheia = true; entrarCheia(); }
+  if (emCheia()) sairCheia(); else entrarCheia();
 };
-/* o primeiro toque em qualquer lugar entra em tela cheia; ao voltar do Maps, o próximo toque entra de novo */
-document.addEventListener('click', function () { if (querCheia === false && !window._cheiaIniciada) { window._cheiaIniciada = true; querCheia = true; } if (querCheia && !emCheia()) entrarCheia(); }, true);
 document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - ultimaCarga > 60000) carregar(); });
 setInterval(function () { if (!document.hidden && !precisaLogin) carregar(); }, ATUALIZA_MS);
 document.addEventListener('visibilitychange', function () { if (!document.hidden && !precisaLogin && Date.now() - ultimaCarga > 15000) carregar(); });
