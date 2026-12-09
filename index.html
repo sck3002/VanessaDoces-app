@@ -4455,33 +4455,28 @@ function atualizarDashboard() {
         </div>`).join('');
   document.getElementById('daDoces').textContent = rankingDoces.length ? `${rankingDoces[0].nome} · ${Math.round(rankingDoces[0].qtd).toLocaleString('pt-BR')} un` : 'Sem vendas no período';
  
-  // Detalhamento mensal
-  const mesesChave = ["01","02","03","04","05","06","07","08","09","10","11","12"];
+  // Detalhamento mensal (separado por ano e mês: em "Todos", janeiro/2026 e janeiro/2027 são linhas diferentes)
   const dadosMensais = {};
-  mesesChave.forEach(m => { dadosMensais[m] = {entradas:0,saidas:0}; });
-  pedidos.forEach(p => {
-    if(p.status==='cancelado'||!p.data) return;
-    const [ano,mes] = p.data.split('-');
+  const _somaMes = (data, campo, v) => {
+    if(!data) return;
+    const [ano,mes] = data.split('-');
     if(anoFiltroSelecionado!=='Todos'&&ano!==anoFiltroSelecionado) return;
     if(mesFiltroSelecionado!=='Todos'&&mes!==mesFiltroSelecionado) return;
-    if(dadosMensais[mes]) dadosMensais[mes].entradas += p.total;
-  });
-  insumos.forEach(i => {
-    if(!i.data) return;
-    const [ano,mes] = i.data.split('-');
-    if(anoFiltroSelecionado!=='Todos'&&ano!==anoFiltroSelecionado) return;
-    if(mesFiltroSelecionado!=='Todos'&&mes!==mesFiltroSelecionado) return;
-    if(dadosMensais[mes]) dadosMensais[mes].saidas += (i.estoque*i.preco);
-  });
+    const k = ano+'-'+mes;
+    if(!dadosMensais[k]) dadosMensais[k] = {entradas:0,saidas:0};
+    dadosMensais[k][campo] += v;
+  };
+  pedidos.forEach(p => { if(p.status!=='cancelado') _somaMes(p.data, 'entradas', p.total||0); });
+  insumos.forEach(i => _somaMes(i.data, 'saidas', (i.estoque||0)*(i.preco||0)));
+  const _rotMes = k => { const [ano,mes] = k.split('-'); const n = (NOMES_MESES[parseInt(mes,10)-1]||mes).substring(0,3); return anoFiltroSelecionado==='Todos' ? n+'/'+ano.slice(2) : n; };
   const tbody = document.getElementById('tbodyDetalhamentoMensal'); tbody.innerHTML = '';
   let melhorMes = null;
-  [...mesesChave].reverse().forEach((m,idx) => {
-    const mesIdx = mesesChave.indexOf(m);
-    const d = dadosMensais[m]; if(d.entradas===0&&d.saidas===0) return;
+  Object.keys(dadosMensais).sort().reverse().forEach(k => {
+    const d = dadosMensais[k]; if(d.entradas===0&&d.saidas===0) return;
     const resultado = d.entradas - d.saidas;
-    if (!melhorMes || resultado > melhorMes.res) melhorMes = { nome: NOMES_MESES[mesIdx].substring(0,3), res: resultado };
+    if (!melhorMes || resultado > melhorMes.res) melhorMes = { nome: _rotMes(k), res: resultado };
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td><b>${NOMES_MESES[mesIdx].substring(0,3)}</b></td>
+    tr.innerHTML = `<td><b>${_rotMes(k)}</b></td>
       <td class="txt-verde">R$ ${d.entradas.toLocaleString('pt-BR',{maximumFractionDigits:0})}</td>
       <td class="txt-vermelho">R$ ${d.saidas.toLocaleString('pt-BR',{maximumFractionDigits:0})}</td>
       <td class="${resultado>=0?'txt-verde':'txt-vermelho'}">R$ ${resultado.toLocaleString('pt-BR',{maximumFractionDigits:0})}</td>`;
