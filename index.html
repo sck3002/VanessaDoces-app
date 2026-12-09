@@ -517,6 +517,7 @@ table tr:hover td{background:var(--bg);}
 <style>
 /* ===== ESTÉTICA FLAT (estilo app de banco) ===== */
 .dica{font-size:11px;color:var(--text-3);margin-top:3px;}
+.lk-desc{color:var(--text-3);text-decoration:underline dotted;cursor:pointer;}
 .par{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
 .btn:disabled{background:#d1d3d6 !important;color:#9ca3af !important;cursor:default;transform:none;box-shadow:none;}
 .pedido-lado{text-align:right;flex-shrink:0;}
@@ -1123,11 +1124,14 @@ table tr:hover td{background:var(--bg);}
       <label>Data de entrega</label><input type="date" id="entrega" onchange="reprecarItensNovoPedido()">
       <div class="par">
         <div><label>Entrada (R$)</label>
-        <input type="text" inputmode="decimal" id="valorEntrada" value="0.00" placeholder="0,00"></div>
+        <input type="text" inputmode="decimal" id="valorEntrada" value="0.00" placeholder="0,00">
+        <div class="dica"><span class="lk-desc" id="lkDesconto" onclick="mostrarCampoDesconto()">desconto</span></div></div>
         <div><label>Taxa de entrega (R$)</label>
         <input type="text" inputmode="decimal" id="taxaEntrega" value="0.00" placeholder="0,00" oninput="atualizarTotalComEntrega()">
         <div class="dica">0 = retirada</div></div>
       </div>
+      <div id="boxDesconto" style="display:none;"><label>Desconto (R$)</label>
+        <input type="text" inputmode="decimal" id="descontoPedido" value="" placeholder="0,00" oninput="atualizarTotalComEntrega()"></div>
       <label>Observações</label><textarea id="obs" style="height:60px;"></textarea>
     </div>
     <div class="card" style="margin-bottom:10px;">
@@ -1727,7 +1731,7 @@ function _resumoPedido(p) {
   const doces = itens.filter(i => !ehBC(i)).reduce((a, i) => a + (i.qtd || 0), 0);
   const bc = itens.filter(ehBC).reduce((a, i) => a + (i.qtd || 0), 0);
   const subt = itens.reduce((a, i) => a + (i.total || 0), 0);
-  return `${Math.round(doces)} un${bc ? ` + ${Math.round(bc)} BC` : ''} · Doces R$ ${_n2(subt)}`;
+  return `${Math.round(doces)} un${bc ? ` + ${Math.round(bc)} BC` : ''} · Doces R$ ${_n2(subt)}${p.desconto > 0 ? ` · desconto R$ ${_n2(p.desconto)}` : ''}`;
 }
 function _fichaSujo(f) {                       /* há alterações no rascunho que ainda não foram salvas? */
   if (!f || !f.rasc) return false;
@@ -1802,7 +1806,7 @@ function _fichaPedidoHtml(f) {
     <div class="fg-cab"><span>Doce ${ed ? `<button class="fg-add" onclick="fichaAddItem('${fid}')">＋ Adicionar</button>` : ''}</span><span>Qtd</span><span>Unit.</span><span>Total</span><span></span></div>
     <div class="ficha-lista">${linhas}</div>
     <div class="ficha-rod">
-      <div class="fr-mini" data-k="mini">${_resumoPedido(p)}</div>
+      <div class="fr-mini"><span data-k="mini">${_resumoPedido(p)}</span>${ed ? ` · <span class="lk-desc" onclick="fichaDesconto('${fid}')">${p.desconto > 0 ? 'alterar desconto' : 'desconto'}</span>` : ''}</div>
       ${totais}
     </div>`;
 }
@@ -1815,7 +1819,7 @@ function fichaPedidoAcao(acao, id) {
 
 /* edição segura: "Editar" cria um rascunho (cópia); nada vai ao banco até "Salvar"; "Cancelar" descarta o rascunho */
 function _recalcPedido(p) {
-  p.total = Math.round(((p.itens || []).reduce((a, i) => a + (i.total || 0), 0) + (p.taxaEntrega || 0)) * 100) / 100;
+  p.total = Math.max(0, Math.round(((p.itens || []).reduce((a, i) => a + (i.total || 0), 0) + (p.taxaEntrega || 0) - (p.desconto || 0)) * 100) / 100);
   if (p.status !== 'cancelado') p.status = (p.total - (p.entrada || 0)) <= 0 ? 'pago' : 'pendente';
 }
 function _atualizarGeralDepois() {              /* lista, agenda, produção e dashboard */
@@ -1931,6 +1935,15 @@ function fichaPedidoCampo(fid, campo, el) {
   el.value = _in2(v);
   if (Math.abs(v - (f.rasc[campo] || 0)) < 0.005) return;
   _rascEditar(fid, ped => { ped[campo] = v; }, false);
+}
+async function fichaDesconto(fid) {               /* só no rascunho: vale ao Salvar, como o resto da edição */
+  const f = _fichas.find(x => x.id === fid); if (!f || !f.rasc) return;
+  const subt = (f.rasc.itens || []).reduce((a, i) => a + (i.total || 0), 0);
+  const r = await uiPrompt('Valor em R$. Deixe vazio para tirar.', { titulo: 'Desconto', valor: f.rasc.desconto > 0 ? _in2(f.rasc.desconto) : '', teclado: 'decimal' });
+  if (r === null) return;
+  const v = Math.min(_descontoDe(r), subt + (f.rasc.taxaEntrega || 0));
+  if (String(r).trim() && !(v > 0)) { mostrarAviso('Valor inválido', 'erro'); return; }
+  _rascEditar(fid, ped => { if (v > 0) ped.desconto = v; else delete ped.desconto; }, true);
 }
 function fichaAddItem(fid) {
   const f = _fichas.find(x => x.id === fid); if (!f || !f.rasc) return;
@@ -2871,8 +2884,20 @@ function atualizarResumoAtual() {
 function atualizarTotalComEntrega() {
   const taxa = parseFloat((document.getElementById('taxaEntrega').value||'').replace(',','.')) || 0;
   const subtotal = itensPedidoAtual.reduce((s,i)=>s+i.total,0);
-  valorTotalAtual = subtotal + taxa;
+  valorTotalAtual = Math.max(0, subtotal + taxa - _descontoForm());
   atualizarResumoAtual();
+}
+
+/* ===== DESCONTO (discreto: só aparece quando usado) ===== */
+function _descontoDe(txt) {                      /* valor em reais: "15" ou "15,50" */
+  const t = String(txt == null ? '' : txt).trim(); if (!t) return 0;
+  const v = _num(t); return isNaN(v) || v <= 0 ? 0 : Math.round(v * 100) / 100;
+}
+function _descontoForm() { const el = document.getElementById('descontoPedido'); return el ? _descontoDe(el.value) : 0; }
+function mostrarCampoDesconto() {
+  document.getElementById('boxDesconto').style.display = '';
+  document.getElementById('lkDesconto').parentNode.style.display = 'none';
+  document.getElementById('descontoPedido').focus();
 }
 
 /* ===== FINALIZAR PEDIDO ===== */
@@ -2895,9 +2920,11 @@ async function _finalizarPedido() {
   if(telefone === ''){ alert('Informe o telefone.'); return; }
   if(dataEntrega === ''){ alert('Informe a data de entrega.'); return; }
   if(itensPedidoAtual.length === 0){ alert('Adicione pelo menos um item.'); return; }
-  const totalFinal = Math.round((itensPedidoAtual.reduce((s,i)=>s+i.total,0) + taxa) * 100) / 100;
+  const subtotalItens = itensPedidoAtual.reduce((s,i)=>s+i.total,0);
+  const desconto = Math.min(_descontoForm(), subtotalItens + taxa);
+  const totalFinal = Math.round((subtotalItens + taxa - desconto) * 100) / 100;
   const statusPedido = (totalFinal - entrada > 0) ? 'pendente' : 'pago';
-  const novoPedido = { id: Date.now(), cliente, telefone, data: dataEntrega, endereco, obs: observacoes, itens: [...itensPedidoAtual], status: statusPedido, entrada, total: totalFinal, taxaEntrega: taxa };
+  const novoPedido = { id: Date.now(), cliente, telefone, data: dataEntrega, endereco, obs: observacoes, itens: [...itensPedidoAtual], status: statusPedido, entrada, total: totalFinal, taxaEntrega: taxa, ...(desconto > 0 ? { desconto } : {}) };
   const btn = document.getElementById('btnSalvarPedido');
   if (btn) btn.disabled = true;                           /* evita duplo toque enquanto grava */
   const ok = await sbUpsert('pedidos', [novoPedido]);     /* só confirma depois que o banco respondeu */
@@ -2918,6 +2945,9 @@ async function _finalizarPedido() {
   try { atualizarTodasAsTelas(); } catch(e) { console.error('Erro ao atualizar telas:', e); }
 }
 function limparPedido() {
+  const dsc = document.getElementById('descontoPedido'); if (dsc) dsc.value = '';
+  const bxd = document.getElementById('boxDesconto'); if (bxd) bxd.style.display = 'none';
+  const lkd = document.getElementById('lkDesconto'); if (lkd) lkd.parentNode.style.display = '';
   ['cliente','telefone','endereco','entrega','obs','valorEntrada','taxaEntrega'].forEach(id => {
     const el = document.getElementById(id); if(el) el.value = (id === 'valorEntrada' || id === 'taxaEntrega') ? '0.00' : '';
   });
@@ -2990,6 +3020,11 @@ async function gerarContrato(modo) {
       <td style="padding:6px 10px;border:1px solid #ccc;text-align:center;">1</td>
       <td style="padding:6px 10px;border:1px solid #ccc;text-align:right;">R$ ${taxa.toFixed(2).replace('.',',')}</td>
       <td style="padding:6px 10px;border:1px solid #ccc;text-align:right;">R$ ${taxa.toFixed(2).replace('.',',')}</td>
+    </tr>` : '';
+  const linhaDesconto = (p.desconto || 0) > 0 ? `
+    <tr>
+      <td colspan="3" style="padding:6px 10px;border:1px solid #ccc;">Desconto</td>
+      <td style="padding:6px 10px;border:1px solid #ccc;text-align:right;">− R$ ${p.desconto.toFixed(2).replace('.',',')}</td>
     </tr>` : '';
 
   const html = `<!DOCTYPE html><html lang="pt-br"><head><meta charset="UTF-8">
@@ -3081,7 +3116,7 @@ async function gerarContrato(modo) {
     <h2 style="text-align:center;margin-bottom:14px;">Anexo I — Discriminação do Pedido</h2>
     <table>
       <thead><tr><th>Modelo/Sabor</th><th style="text-align:center;">Quantidade</th><th style="text-align:right;">Valor Unit</th><th style="text-align:right;">Valor Total</th></tr></thead>
-      <tbody>${linhasItens}${linhaTaxa}</tbody>
+      <tbody>${linhasItens}${linhaTaxa}${linhaDesconto}</tbody>
       <tfoot>
         <tr class="total-row">
           <td colspan="3" style="text-align:right;padding:7px 10px;border:1px solid #ccc;">Valor Total do Pedido</td>
@@ -3147,6 +3182,7 @@ async function _contratoPdf(html, p) {
   const cab = t => ({ text: t.text, bold: true, fillColor: '#eeeeee', alignment: t.al || 'left', fontSize: 10.5 });
   const itens = (p.itens || []).map(i => [{ text: String(i.produto || '') }, { text: String(i.qtd), alignment: 'center' }, { text: brl(i.valor), alignment: 'right' }, { text: brl(i.total), alignment: 'right' }]);
   if ((p.taxaEntrega || 0) > 0) itens.push([{ text: 'Taxa de entrega' }, { text: '1', alignment: 'center' }, { text: brl(p.taxaEntrega), alignment: 'right' }, { text: brl(p.taxaEntrega), alignment: 'right' }]);
+  if ((p.desconto || 0) > 0) itens.push([{ text: 'Desconto', colSpan: 3 }, {}, {}, { text: '− ' + brl(p.desconto), alignment: 'right' }]);
   conteudo.push({ text: 'Anexo I — Discriminação do Pedido', bold: true, alignment: 'center', pageBreak: 'before', margin: [0, 0, 0, 12] });
   conteudo.push({ table: { headerRows: 1, widths: ['*', 70, 70, 80], body: [
     [cab({ text: 'Modelo/Sabor' }), cab({ text: 'Quantidade', al: 'center' }), cab({ text: 'Valor Unit', al: 'right' }), cab({ text: 'Valor Total', al: 'right' })],
@@ -3342,6 +3378,7 @@ function compartilharPedido() {
     ``,
     `💰 Total: ${brl(total)}`,
     `🚚 Taxa de entrega: ${brl(taxa)}`,
+    ...((p.desconto || 0) > 0 ? [`🏷️ Desconto: ${brl(p.desconto)}`] : []),
     `✅ Entrada: ${brl(entrada)}`,
     `⏳ Saldo a pagar: ${brl(saldo)}`,
     p.obs ? `\n📝 ${p.obs}` : ''
